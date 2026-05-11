@@ -103,7 +103,7 @@ class Product extends Model
 
     public function getNameAttribute()
     {
-        return $this->product_translate_lang->name;
+        return $this->product_translate_lang->name ?? $this->translate_product->name ?? 'Unnamed Product';
     }
     public function getShortDescriptionAttribute()
     {

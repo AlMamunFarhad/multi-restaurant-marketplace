@@ -20,5 +20,6 @@
     "ContactMessage": true,
     "PaymentWithdraw": true,
     "SmsSetting": true,
-    "Menu": true
+    "Menu": true,
+    "SmartChatCommerce": true
 }

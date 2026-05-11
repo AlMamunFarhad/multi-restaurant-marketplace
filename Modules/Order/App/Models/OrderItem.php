@@ -15,7 +15,14 @@ class OrderItem extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected $fillable = [];
+    protected $fillable = [
+        'order_id',
+        'product_id',
+        'size',
+        'addons',
+        'qty',
+        'total'
+    ];
     
     /**
      * The accessors to append to the model's array form.
@@ -27,7 +34,7 @@ class OrderItem extends Model
      */
     protected $hidden = ['addons'];
     
-    public function products()
+    public function product()
     {
         return $this->belongsTo(Product::class, 'product_id');
     }
