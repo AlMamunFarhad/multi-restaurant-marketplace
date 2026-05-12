@@ -29,13 +29,12 @@ class CartManagerService
         // 1. Calculate Size Price
         $sizePrice = 0;
         if ($selectedSize) {
-            $translation = $product->translate_product->first();
-            $sizes = json_decode($translation->size, true) ?? [];
-            foreach ($sizes as $size) {
-                if ($size['size_name'] === $selectedSize) {
-                    $sizePrice = (float)($size['size_price'] ?? 0);
-                    break;
-                }
+            $translation = $product->translate_product;
+            $sizes = json_decode($translation->size ?? '[]', true) ?: [];
+            
+            // In this DB, size is {"Small":"100", "Large":"200"}
+            if (isset($sizes[$selectedSize])) {
+                $sizePrice = (float)$sizes[$selectedSize];
             }
         }
 
@@ -53,7 +52,10 @@ class CartManagerService
         $basePrice = $product->offer_price > 0 ? $product->offer_price : $product->price;
         $totalPrice = ($basePrice + $sizePrice + $addonPrice) * $qty;
 
-        return Cart::create([
+        // Remove existing cart item for same product to avoid duplicate/stale items
+        Cart::where('user_id', $userId)->where('product_id', $productId)->where('status', 'active')->delete();
+
+        $cartItemRecord = Cart::create([
             'user_id' => $userId,
             'product_id' => $productId,
             'restaurant_id' => $product->restaurant_id,
@@ -65,6 +67,37 @@ class CartManagerService
             'total_price' => $totalPrice,
             'status' => 'active'
         ]);
+
+        // Sync with Session Cart for Navbar visibility
+        $this->syncWithSession();
+
+        return $cartItemRecord;
+    }
+
+    /**
+     * Sync database cart to session cart for frontend/navbar consistency.
+     */
+    public function syncWithSession()
+    {
+        $userId = Auth::id() ?: (\App\Models\User::first()->id ?? 0);
+        $dbCart = Cart::where('user_id', $userId)->where('status', 'active')->with('product')->get();
+        
+        $sessionCart = [];
+        foreach ($dbCart as $item) {
+            $sessionCart[] = [
+                'product_id' => $item->product_id,
+                'size' => [
+                    $item->size => (float)$item->size_price,
+                ],
+                'addons' => $item->addons ?: [], // Usually stored as array in DB if cast, or json_decode
+                'addon_price' => (float)$item->addon_price,
+                'qty' => $item->qty,
+                'price' => (float)($item->product->offer_price > 0 ? $item->product->offer_price : $item->product->price),
+                'total' => (float)$item->total_price,
+            ];
+        }
+        
+        session()->put('cart', $sessionCart);
     }
 
     /**
@@ -84,10 +117,13 @@ class CartManagerService
     {
         $userId = $userId ?: Auth::id();
         if (!$userId) $userId = \App\Models\User::first()->id ?? 0;
-        return Cart::where('user_id', $userId)
+        $deleted = Cart::where('user_id', $userId)
             ->where('product_id', $productId)
             ->where('status', 'active')
             ->delete();
+            
+        $this->syncWithSession();
+        return $deleted;
     }
 
     /**
@@ -97,6 +133,9 @@ class CartManagerService
     {
         $userId = $userId ?: Auth::id();
         if (!$userId) $userId = \App\Models\User::first()->id ?? 0;
-        return Cart::where('user_id', $userId)->where('status', 'active')->delete();
+        $deleted = Cart::where('user_id', $userId)->where('status', 'active')->delete();
+        
+        session()->forget('cart');
+        return $deleted;
     }
 }

@@ -30,9 +30,9 @@ class Product extends Model
     protected $appends = ['name','short_description', 'size', 'addons'];
     protected $hidden = ['product_translate_lang', 'addon_items'];
 
-    public function translate_product()
+    public function translate_product(): HasOne
     {
-        return $this->belongsTo(ProductTranslation::class,'id','product_id')->where('lang_code','en');
+        return $this->hasOne(ProductTranslation::class, 'product_id', 'id')->where('lang_code', 'en');
     }
 
     public function product_translate_lang()

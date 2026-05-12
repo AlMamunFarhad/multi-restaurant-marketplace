@@ -53,11 +53,20 @@ class OrderPlacementService
             ]);
 
             foreach ($cartItems as $item) {
+                $product = $item->product;
+                $translation = $product?->translate_product;
+                $productSizes = json_decode($translation?->size ?? '[]', true) ?: [];
+
+                // If product has sizes, size must be selected
+                if (!empty($productSizes) && empty($item->size)) {
+                    throw new \Exception("'". ($product->name ?? 'Product') ."' এর জন্য সাইজ সিলেক্ট করা বাধ্যতামূলক।");
+                }
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
-                    'size' => json_encode($item->size),
-                    'addons' => json_encode($item->addons),
+                    'size' => $item->size ?? '',
+                    'addons' => json_encode($item->addons ?? []),
                     'qty' => $item->qty,
                     'total' => $item->total_price,
                 ]);
@@ -69,7 +78,7 @@ class OrderPlacementService
             // Dispatch Email Notification
             // Dispatch email confirmation (don't let email failure block the order)
             try {
-                \Modules\SmartChatCommerce\Email\SendOrderConfirmationEmail::dispatch($order);
+                \Modules\SmartChatCommerce\Email\SendOrderConfirmationEmail::dispatch($order, $billingInfo['email'] ?? null);
             } catch (\Exception $e) {
                 \Log::warning("Could not send order confirmation email: " . $e->getMessage());
             }

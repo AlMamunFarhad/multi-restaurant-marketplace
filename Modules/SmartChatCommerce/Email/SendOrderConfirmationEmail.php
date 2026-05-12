@@ -15,16 +15,29 @@ class SendOrderConfirmationEmail implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $order;
+    protected $guestEmail;
 
-    public function __construct(Order $order)
+    public function __construct(Order $order, $guestEmail = null)
     {
         $this->order = $order;
+        $this->guestEmail = $guestEmail;
     }
 
     public function handle()
     {
-        $user = $this->order->user;
-        $email = $user ? $user->email : ($this->order->delivery_address ? $this->extractEmail($this->order->delivery_address) : null);
+        // Eager load relationships to ensure data is available in the email view
+        $this->order->load(['items.product.translate_product', 'user']);
+
+        // Prioritize the email provided in the chat (guestEmail) over the database user's email
+        $email = $this->guestEmail;
+
+        if (!$email && $this->order->user) {
+            $email = $this->order->user->email;
+        }
+        
+        if (!$email && $this->order->delivery_address) {
+            $email = $this->extractEmail($this->order->delivery_address);
+        }
 
         if ($email) {
             Mail::send('smartchatcommerce::emails.order_confirmation', ['order' => $this->order], function ($message) use ($email) {

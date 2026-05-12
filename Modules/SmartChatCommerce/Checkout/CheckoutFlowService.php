@@ -50,8 +50,9 @@ class CheckoutFlowService
         $summary .= "📍 *ডেলিভারি তথ্য*\n";
         $summary .= "নাম: " . ($billing['name'] ?? 'N/A') . "\n";
         $summary .= "ফোন: " . ($billing['phone'] ?? 'N/A') . "\n";
+        $summary .= "ইমেইল: " . ($billing['email'] ?? 'N/A') . "\n";
         $summary .= "ঠিকানা: " . ($billing['address'] ?? 'N/A') . "\n\n";
-        $summary .= "আমি কি অর্ডারটি প্লেস করবো?";
+        $summary .= "আমি কি অর্ডারটি প্লেস করবো? (অনলাইন পেমেন্টের ক্ষেত্রে কার্ডের তথ্য দিন, পেমেন্ট ছাড়া অর্ডার কনফার্ম হবে না)";
 
         return [
             'message' => $summary,

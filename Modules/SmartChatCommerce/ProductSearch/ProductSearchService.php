@@ -34,9 +34,17 @@ class ProductSearchService
      */
     public function formatForChat(Product $product)
     {
-        $translation = $product->translate_product->first();
-        $sizes = $translation ? json_decode($translation->size, true) : [];
+        $translation = $product->translate_product;
+        $rawSizes = json_decode($translation->size ?? '[]', true) ?: [];
         
+        $sizes = [];
+        foreach ($rawSizes as $name => $price) {
+            $sizes[] = [
+                'name' => $name,
+                'price' => $price
+            ];
+        }
+
         return [
             'id' => $product->id,
             'name' => $product->name,
@@ -46,7 +54,7 @@ class ProductSearchService
             'restaurant_name' => $product->restaurant->name ?? 'N/A',
             'restaurant_id' => $product->restaurant_id,
             'sizes' => $sizes,
-            'addons' => json_decode($product->addons, true) ?? [],
+            'addons' => $product->addons ?? [],
             'has_variants' => !empty($sizes) || !empty($product->addons)
         ];
     }

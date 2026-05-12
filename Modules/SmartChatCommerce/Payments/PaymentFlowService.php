@@ -27,6 +27,7 @@ class PaymentFlowService
             'cod' => 'Cash On Delivery'
         ];
 
+        $methods = [];
         foreach ($supported as $key => $label) {
             $statusKey = $key . '_status';
             $gatewayItem = PaymentGateway::where('key', $statusKey)->first();
@@ -39,8 +40,16 @@ class PaymentFlowService
             }
         }
 
-        // Final fallback to ensure COD is always there if no gateways found
-        if (empty($methods)) {
+        // Ensure COD is always available
+        $hasCod = false;
+        foreach ($methods as $m) {
+            if ($m['name'] === 'cod') {
+                $hasCod = true;
+                break;
+            }
+        }
+        
+        if (!$hasCod) {
             $methods[] = ['name' => 'cod', 'label' => 'Cash On Delivery'];
         }
 

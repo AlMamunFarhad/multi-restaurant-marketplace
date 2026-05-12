@@ -22,8 +22,10 @@
                 @foreach($order->items as $item)
                 <tr>
                     <td style="padding: 10px; border: 1px solid #ddd;">
-                        {{ $item->product->name }}
-                        @if($item->size)<br><small>Size: {{ $item->size }}</small>@endif
+                        {{ $item->product->name ?? 'N/A' }}
+                        @if(!empty($item->size) && $item->size !== '' && $item->size !== 'null')
+                            <br><small style="color:#888;">Size: {{ $item->size }}</small>
+                        @endif
                     </td>
                     <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">{{ $item->qty }}</td>
                     <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">{{ $item->total }}</td>
