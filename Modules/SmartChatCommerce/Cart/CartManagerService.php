@@ -127,6 +127,31 @@ class CartManagerService
     }
 
     /**
+     * Update the quantity of a product in the cart.
+     */
+    public function updateQuantity(int $productId, int $quantity)
+    {
+        $userId = Auth::id() ?: (\App\Models\User::first()->id ?? 0);
+        $cartItem = Cart::where('user_id', $userId)
+            ->where('product_id', $productId)
+            ->where('status', 'active')
+            ->first();
+
+        if ($cartItem) {
+            $product = $cartItem->product;
+            $basePrice = $product->offer_price > 0 ? $product->offer_price : $product->price;
+            $sizePrice = (float)($cartItem->size_price ?? 0);
+            $addonPrice = (float)($cartItem->addon_price ?? 0);
+            
+            $cartItem->qty = $quantity;
+            $cartItem->total_price = ($basePrice + $sizePrice + $addonPrice) * $quantity;
+            $cartItem->save();
+            
+            $this->syncWithSession();
+        }
+    }
+
+    /**
      * Clear the cart.
      */
     public function clearCart($userId = null)

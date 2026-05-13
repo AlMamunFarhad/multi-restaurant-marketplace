@@ -70,6 +70,7 @@ class AIService
         INTENTS & ACTIONS:
         - SEARCH_PRODUCT: User wants food. Data: { \"keywords\": \"...\" }
         - SEARCH_RESTAURANT: User wants a specific place. Data: { \"keywords\": \"...\" }
+        - ADD_TO_CART: User wants to add a specific product. Data: { \"product\": \"...\", \"size\": \"...\", \"addons\": [\"...\"], \"quantity\": 1 }
         - SELECT_SIZE: User picked a size. Data: { \"size\": \"...\" }
         - SELECT_ADDON: User picked addons. Data: { \"addons\": [\"...\", \"...\"] }
         - UPDATE_QUANTITY: User said how many. Data: { \"quantity\": 2 }

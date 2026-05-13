@@ -356,8 +356,8 @@
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
 
-                            <div class="modal-body">
-                                <div class="bg-white rounded-3">
+                            <div class="modal-body p-2 p-md-4">
+                                <div class="bg-white rounded-3 p-2 p-md-3">
                                     <div class="proposal-container">
                                         <div class="proposal-header d-flex justify-content-between align-items-center ">
                                             <h3 class="text-dark-300 text-24 fw-bold">{{ __('translate.Pay via Bank') }}</h3>
@@ -435,6 +435,42 @@
 
         .payment-popup__heading {
             padding: 10px 0 20px 0;
+        }
+
+        /* Fix Bank Modal Responsiveness */
+        #bankPayment .modal-dialog {
+            max-width: 95%;
+            margin: 1.75rem auto;
+        }
+
+        @media (min-width: 992px) {
+            #bankPayment .modal-dialog {
+                max-width: 800px;
+            }
+        }
+
+        .proposal-container {
+            max-width: 100%;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        .proposal-input-container textarea {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        @media (max-width: 576px) {
+            .proposal-header h3 {
+                font-size: 18px !important;
+            }
+            .bank_modal .d-flex {
+                flex-direction: column;
+                gap: 10px !important;
+            }
+            .bank_modal .d-flex button {
+                width: 100%;
+            }
         }
     </style>
 @endpush

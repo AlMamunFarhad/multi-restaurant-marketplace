@@ -22,6 +22,7 @@ class ChatController extends Controller
     {
         $request->validate([
             'message' => 'required|string',
+            'metadata' => 'nullable|array',
         ]);
 
         $user = Auth::user();
@@ -40,10 +41,11 @@ class ChatController extends Controller
             'sender_id' => $userId,
             'message' => $request->message,
             'type' => 'text',
+            'metadata' => $request->metadata,
         ]);
 
         // Analyze message with conversation context
-        $analysisResult = $this->analyzerService->analyze($request->message, $conversation->id);
+        $analysisResult = $this->analyzerService->analyze($request->message, $conversation->id, $request->metadata);
 
         // Store system response
         $systemMessage = Message::create([
