@@ -18,6 +18,32 @@
                 </span>
                 <span class="menu-bar__name">{{ __('translate.Dashboard') }}</span></span></a>
             </li>
+
+            <li class="{{ Route::is('pos.*') ? 'active' : '' }}">
+                <a href="#!" class="collapsed" data-bs-toggle="collapse" data-bs-target="#menu-item__pos">
+                    <span class="menu-bar__text">
+                        <span class="crancy-menu-icon crancy-svg-icon__v1">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7 7H17V5H7V7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="M7 11H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M7 15H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M6 3H18C19.1046 3 20 3.89543 20 5V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V5C4 3.89543 4.89543 3 6 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="M16.5 16.5C17.8807 16.5 19 15.3807 19 14C19 12.6193 17.8807 11.5 16.5 11.5C15.1193 11.5 14 12.6193 14 14C14 15.3807 15.1193 16.5 16.5 16.5Z" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                        </span>
+                        <span class="menu-bar__name">POS</span>
+                    </span>
+                    <span class="crancy__toggle"></span>
+                </a>
+                <div class="collapse crancy__dropdown {{ Route::is('pos.*') ? 'show' : '' }}" id="menu-item__pos" data-bs-parent="#CrancyMenu">
+                    <ul class="menu-bar__one-dropdown">
+                        <li><a href="{{ route('pos.dashboard') }}"><span class="menu-bar__text"><span class="menu-bar__name">Dashboard</span></span></a></li>
+                        <li><a href="{{ route('pos.sale.create') }}"><span class="menu-bar__text"><span class="menu-bar__name">New Sale</span></span></a></li>
+                        <li><a href="{{ route('pos.shift.index') }}"><span class="menu-bar__text"><span class="menu-bar__name">Shift</span></span></a></li>
+                        <li><a href="{{ route('pos.reports.index') }}"><span class="menu-bar__text"><span class="menu-bar__name">Reports</span></span></a></li>
+                    </ul>
+                </div>
+            </li>
             <li class="{{ Route::is('restaurant.order.*') ? 'active' : '' }}"><a href="#!" class="collapsed"
                                                                                  data-bs-toggle="collapse"
                                                                                  data-bs-target="#menu-item__order_list"><span

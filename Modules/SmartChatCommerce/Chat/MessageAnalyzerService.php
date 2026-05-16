@@ -51,11 +51,11 @@ class MessageAnalyzerService
         $currentStep = $state['step'] ?? 'IDLE';
 
         // 1. Direct command mapping if needed
-        if (strtolower($message) === 'reset' || strtolower($message) === 'শুরু করো') {
+        if (strtolower($message) === 'reset' || strtolower($message) === 'start') {
             $this->stateService->clearState($conversationId);
             return [
                 'type' => 'text',
-                'message' => 'চ্যাট সিস্টেম রিসেট করা হয়েছে। আমি আপনাকে কিভাবে সাহায্য করতে পারি?'
+                'message' => 'Chat system has been reset. How can I help you?'
             ];
         }
 
@@ -110,22 +110,8 @@ class MessageAnalyzerService
             return $this->processAddToCart($message, $conversationId);
         }
 
-        // 2. Detect Checkout intent (with typo support)
-        if (str_contains($lowerMsg, 'checkout') || str_contains($lowerMsg, 'checkot') || str_contains($lowerMsg, 'check out') || str_contains($lowerMsg, 'চেকআউট') || str_contains($lowerMsg, 'অর্ডার')) {
-            $billingMessage = $this->billingFlow->startBilling($conversationId);
-            return [
-                'type' => 'text',
-                'message' => $billingMessage
-            ];
-        }
-
-        // 3. Detect View Cart
-        if (str_contains($lowerMsg, 'view cart') || str_contains($lowerMsg, 'cart') || str_contains($lowerMsg, 'কার্ট') || str_contains($lowerMsg, 'ঝুড়ি')) {
-            return $this->checkoutFlow->getOrderSummary($conversationId);
-        }
-
-        // 4. Detect Confirmation (Yes/Confirm/হ্যাঁ/কনফার্ম)
-        if (str_contains($lowerMsg, 'confirm') || str_contains($lowerMsg, 'confrm') || str_contains($lowerMsg, 'yes') || str_contains($lowerMsg, 'হ্যাঁ') || str_contains($lowerMsg, 'কনফার্ম')) {
+        // 2. Detect Confirmation (Yes/Confirm/Ok/Sure) - PRIORITY check if in summary state
+        if (str_contains($lowerMsg, 'confirm') || str_contains($lowerMsg, 'confrm') || str_contains($lowerMsg, 'yes') || str_contains($lowerMsg, 'yeah') || str_contains($lowerMsg, 'ok') || str_contains($lowerMsg, 'sure')) {
             $cartItems = $this->cartManager->getCart(\Auth::id() ?: (\App\Models\User::first()->id ?? 0));
             if ($cartItems->isEmpty()) {
                 // Check if there's a recent pending order to provide a better message
@@ -138,7 +124,7 @@ class MessageAnalyzerService
                     if ($paymentInit['type'] === 'redirect') {
                         return [
                             'type' => 'redirect',
-                            'message' => "আপনার অর্ডার #{$lastOrder->id} এর পেমেন্ট এখনো বাকি আছে। অনুগ্রহ করে নিচের বাটনে ক্লিক করে পেমেন্ট সম্পন্ন করুন।",
+                            'message' => "Payment for your order #{$lastOrder->id} is still pending. Please click the button below to complete the payment.",
                             'data' => [
                                 'order_id' => $lastOrder->id,
                                 'url' => $paymentInit['url']
@@ -149,7 +135,7 @@ class MessageAnalyzerService
 
                 return [
                     'type' => 'text',
-                    'message' => 'আপনার কার্ট এখন খালি। সম্ভবত অর্ডারটি ইতিমধ্যে প্লেস করা হয়েছে বা পেমেন্ট সম্পন্ন হয়েছে।'
+                    'message' => 'Your cart is currently empty. The order might have already been placed or payment completed.'
                 ];
             }
 
@@ -168,8 +154,22 @@ class MessageAnalyzerService
             }
         }
 
+        // 3. Detect Checkout intent (only if NOT confirming)
+        if (str_contains($lowerMsg, 'checkout') || str_contains($lowerMsg, 'checkot') || str_contains($lowerMsg, 'check out') || str_contains($lowerMsg, 'place order') || (str_contains($lowerMsg, 'order') && !str_contains($lowerMsg, 'confirm'))) {
+            $billingMessage = $this->billingFlow->startBilling($conversationId);
+            return [
+                'type' => 'text',
+                'message' => $billingMessage
+            ];
+        }
+
+        // 4. Detect View Cart
+        if (str_contains($lowerMsg, 'view cart') || str_contains($lowerMsg, 'cart') || str_contains($lowerMsg, 'basket') || str_contains($lowerMsg, 'my items')) {
+            return $this->checkoutFlow->getOrderSummary($conversationId);
+        }
+
         // 5. Detect Quantity Update (e.g. "Update quantity of product 5 to 2")
-        if (str_contains($lowerMsg, 'update quantity') || str_contains($lowerMsg, 'পরিমাণ')) {
+        if (str_contains($lowerMsg, 'update quantity') || str_contains($lowerMsg, 'quantity') || str_contains($lowerMsg, 'qty')) {
             if (preg_match('/product\s+(\d+)\s+to\s+(\d+)/i', $message, $matches)) {
                 $productId = $matches[1];
                 $quantity = $matches[2];
@@ -187,7 +187,7 @@ class MessageAnalyzerService
                 return [
                     'type' => 'product_list',
                     'data' => $products->map(fn($p) => $this->productSearch->formatForChat($p)),
-                    'message' => "আপনার সার্চের ভিত্তিতে আমি এগুলো খুঁজে পেয়েছি:"
+                    'message' => "Based on your search, I found these:"
                 ];
             }
         }
@@ -223,7 +223,7 @@ class MessageAnalyzerService
         })->first();
 
         if (!$product) {
-            return ['type' => 'text', 'message' => "দুঃখিত, আমি '{$productName}' পণ্যটি খুঁজে পাইনি।"];
+            return ['type' => 'text', 'message' => "Sorry, I couldn't find the product '{$productName}'."];
         }
 
         // 3. Validate/Handle Size
@@ -237,10 +237,10 @@ class MessageAnalyzerService
                 return [
                     'type' => 'product_list',
                     'data' => [$this->productSearch->formatForChat($product)],
-                    'message' => "'{$product->name}' এর জন্য কোনো সাইজ সিলেক্ট করা হয়নি। অনুগ্রহ করে নিচের কার্ড থেকে সঠিক সাইজটি বেছে নিন।"
+                    'message' => "No size selected for '{$product->name}'. Please select the correct size from the card below."
                 ];
             } elseif (!array_key_exists($size, $productSizes)) {
-                return ['type' => 'text', 'message' => "দুঃখিত, '{$product->name}' এর জন্য '{$size}' সাইজটি এখন পাওয়া যাচ্ছে না। দয়া করে অন্য সাইজ ট্রাই করুন।"];
+                return ['type' => 'text', 'message' => "Sorry, the size '{$size}' for '{$product->name}' is currently unavailable. Please try another size."];
             }
         }
 
@@ -253,7 +253,7 @@ class MessageAnalyzerService
 
         return [
             'type' => 'text',
-            'message' => "{$product->name}" . ($size ? " ({$size})" : "") . " কার্টে যুক্ত করা হয়েছে। আপনি কি আরও কিছু অর্ডার করবেন নাকি 'চেকআউট' করবেন?"
+            'message' => "{$product->name}" . ($size ? " ({$size})" : "") . " has been added to your cart. Would you like to order more or 'checkout'?"
         ];
     }
 
@@ -261,25 +261,25 @@ class MessageAnalyzerService
     {
         $step = $state['step'] ?? 'IDLE';
         
-        $reason = "আমি আপনার কথাটি ঠিক বুঝতে পারিনি।";
+        $reason = "I couldn't quite understand you.";
         // Only show "Server busy" if it's likely a real failure, otherwise just say "couldn't understand"
         if ($aiFailed && strlen($message) > 10) {
-            $reason = "আমার সার্ভারে একটু ব্যস্ততা চলছে বা সাময়িকভাবে আমি কথা প্রসেস করতে পারছি না।";
+            $reason = "My server is a bit busy or I'm temporarily unable to process your request.";
         }
         
         $guide = "";
         
         if (str_starts_with($step, 'BILLING_')) {
-            $guide = "আপনি এখন চেকআউট ধাপে আছেন। দয়া করে আপনার নাম, ফোন নাম্বার বা ঠিকানা প্রদান করুন।";
+            $guide = "You are now in the checkout stage. Please provide your name, phone number, or address.";
         } elseif ($step === 'CHECKOUT_SUMMARY') {
-            $guide = "অর্ডারটি সম্পন্ন করতে 'Confirm' বা 'হ্যাঁ' লিখুন অথবা নিচের কার্ড থেকে 'Confirm & Place Order' বাটনে ক্লিক করুন।";
+            $guide = "To complete the order, type 'Confirm' or 'Yes', or click the 'Confirm & Place Order' button on the card below.";
         } else {
-            $guide = "আপনি চাইলে সরাসরি কোনো খাবারের নাম (যেমন: 'বার্গার', 'পিজ্জা') লিখে সার্চ করতে পারেন, অথবা 'কার্ট' দেখতে চাইলে 'View Cart' লিখতে পারেন।";
+            $guide = "You can search directly by typing a food name (e.g., 'Burger', 'Pizza'), or type 'View Cart' to see your cart.";
         }
         
         return [
             'type' => 'text',
-            'message' => "দুঃখিত, {$reason}\n\n💡 {$guide}"
+            'message' => "Sorry, {$reason}\n\n💡 {$guide}"
         ];
     }
 
@@ -297,7 +297,7 @@ class MessageAnalyzerService
                 return [
                     'type' => 'product_list',
                     'data' => $products->map(fn($p) => $this->productSearch->formatForChat($p)),
-                    'message' => $data['message'] ?? "আপনার জন্য আমি এগুলো খুঁজে পেয়েছি:"
+                    'message' => $data['message'] ?? "I found these for you:"
                 ];
 
             case 'SEARCH_RESTAURANT':
@@ -306,14 +306,14 @@ class MessageAnalyzerService
                 return [
                     'type' => 'restaurant_list',
                     'data' => $restaurants->map(fn($r) => $this->restaurantSearch->formatForChat($r)),
-                    'message' => $data['message'] ?? "আপনার কাছাকাছি এই রেস্টুরেন্টগুলো আছে:"
+                    'message' => $data['message'] ?? "These restaurants are near you:"
                 ];
 
             case 'SELECT_SIZE':
             case 'SELECT_ADDON':
                 return [
                     'type' => 'text',
-                    'message' => "ঠিক আছে! আমি আপনার সিলেকশনটি যুক্ত করে নিয়েছি।"
+                    'message' => "Alright! I've added your selection."
                 ];
 
             case 'UPDATE_QUANTITY':
@@ -324,7 +324,7 @@ class MessageAnalyzerService
                     $this->cartManager->updateQuantity($productId, $quantity);
                     return $this->checkoutFlow->getOrderSummary($conversationId);
                 }
-                return ['type' => 'text', 'message' => "দুঃখিত, আমি পরিমাণ আপডেট করতে পারছি না।"];
+                return ['type' => 'text', 'message' => "Sorry, I couldn't update the quantity."];
 
             case 'START_CHECKOUT':
                 $billingMessage = $this->billingFlow->startBilling($conversationId);
@@ -339,7 +339,7 @@ class MessageAnalyzerService
                     if (empty($billingInfo)) {
                         return [
                             'type' => 'text',
-                            'message' => 'দুঃখিত, আপনার ডেলিভারি তথ্য খুঁজে পাচ্ছি না। দয়া করে আবার চেকআউট প্রসেস শুরু করুন।'
+                            'message' => "Sorry, I can't find your delivery information. Please start the checkout process again."
                         ];
                     }
                     
@@ -359,7 +359,7 @@ class MessageAnalyzerService
                             if ($paymentInit['type'] === 'redirect') {
                                 return [
                                     'type' => 'redirect',
-                                    'message' => 'আপনার আগের অর্ডারটির পেমেন্ট এখনো বাকি আছে। অনুগ্রহ করে পেমেন্ট সম্পন্ন করুন।',
+                                    'message' => 'Payment for your previous order is still pending. Please complete the payment.',
                                     'data' => [
                                         'order_id' => $lastOrder->id,
                                         'url' => $paymentInit['url']
@@ -370,7 +370,7 @@ class MessageAnalyzerService
 
                         return [
                             'type' => 'text',
-                            'message' => 'আপনার কার্ট এখন খালি। সম্ভবত অর্ডারটি ইতিমধ্যে প্লেস করা হয়েছে।'
+                            'message' => 'Your cart is currently empty. The order might have already been placed.'
                         ];
                     }
 
@@ -384,7 +384,7 @@ class MessageAnalyzerService
                         if (!empty($productSizes) && empty($cartItem->size)) {
                             return [
                                 'type' => 'text',
-                                'message' => "'{$product->name}' এর জন্য সাইজ সিলেক্ট করা হয়নি। অনুগ্রহ করে কার্ট থেকে সাইজ সিলেক্ট করুন।"
+                                'message' => "No size selected for '{$product->name}'. Please select a size from the cart."
                             ];
                         }
                     }
@@ -394,7 +394,7 @@ class MessageAnalyzerService
                     if ($cartItems->isEmpty()) {
                         return [
                             'type' => 'text',
-                            'message' => 'আপনার কার্ট এখন খালি। অনুগ্রহ করে পণ্য সার্চ করুন এবং কার্টে অ্যাড করুন।'
+                            'message' => 'Your cart is currently empty. Please search for products and add them to your cart.'
                         ];
                     }
 
@@ -423,7 +423,7 @@ class MessageAnalyzerService
 
                         return [
                             'type' => 'redirect',
-                            'message' => "আপনার অর্ডার #{$order->id} তৈরি করা হয়েছে। অর্ডারটি সফলভাবে সম্পন্ন করতে অনুগ্রহ করে **{$methodLabel}** এর মাধ্যমে পেমেন্ট করুন।",
+                            'message' => "Your order #{$order->id} has been created. To complete the order, please pay via **{$methodLabel}**.",
                             'data' => [
                                 'order_id' => $order->id,
                                 'url' => $paymentInit['url']
@@ -442,7 +442,7 @@ class MessageAnalyzerService
 
                     return [
                         'type' => 'order_placed',
-                        'message' => "ধন্যবাদ! আপনার অর্ডার #{$order->id} **{$methodLabel}** এর মাধ্যমে সফলভাবে গ্রহণ করা হয়েছে। শীঘ্রই আপনি একটি কনফার্মেশন ইমেইল পাবেন।",
+                        'message' => "Thank you! Your order #{$order->id} via **{$methodLabel}** has been successfully received. You will receive a confirmation email soon.",
                         'data' => ['order_id' => $order->id]
                     ];
 
@@ -450,7 +450,7 @@ class MessageAnalyzerService
                     \Log::error("SmartChatCommerce Order Error: " . $e->getMessage() . "\n" . $e->getTraceAsString());
                     return [
                         'type' => 'text',
-                        'message' => 'দুঃখিত, অর্ডারটি প্লেস করার সময় একটি কারিগরি সমস্যা হয়েছে। দয়া করে কিছুক্ষণ পর আবার চেষ্টা করুন। (' . $e->getMessage() . ')'
+                        'message' => 'Sorry, a technical error occurred while placing your order. Please try again later. (' . $e->getMessage() . ')'
                     ];
                 }
 
@@ -459,7 +459,7 @@ class MessageAnalyzerService
                 return is_array($summary) ? $summary : ['type' => 'text', 'message' => $summary];
 
             case 'GREETING':
-                return ['type' => 'text', 'message' => $data['message'] ?? "আসসালামু আলাইকুম! আমি আপনাকে কিভাবে সাহায্য করতে পারি?"];
+                return ['type' => 'text', 'message' => $data['message'] ?? "Hello! How can I help you?"];
 
             default:
                 return $this->getFallbackResponse($message, $state);

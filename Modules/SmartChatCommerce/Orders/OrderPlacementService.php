@@ -59,7 +59,7 @@ class OrderPlacementService
 
                 // If product has sizes, size must be selected
                 if (!empty($productSizes) && empty($item->size)) {
-                    throw new \Exception("'". ($product->name ?? 'Product') ."' এর জন্য সাইজ সিলেক্ট করা বাধ্যতামূলক।");
+                    throw new \Exception("Size selection is required for '". ($product->name ?? 'Product') ."'.");
                 }
 
                 $sizeData = $item->size ? [$item->size => (float)$item->size_price] : null;

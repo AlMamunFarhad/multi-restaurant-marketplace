@@ -38,7 +38,7 @@ class CheckoutFlowService
         $restaurant = $cartItems->first()->product->restaurant->name ?? 'Multiple';
         $paymentMethods = $this->paymentService->getPaymentMethods();
 
-        $summary = "🛒 *অর্ডার সারসংক্ষেপ (Order Summary)*\n";
+        $summary = "🛒 *Order Summary*\n";
         $summary .= "-------------------\n";
         foreach ($cartItems as $item) {
             $summary .= "• {$item->product->name} (x{$item->qty}) - {$item->total_price} ৳\n";
@@ -47,12 +47,12 @@ class CheckoutFlowService
         $summary .= "-------------------\n";
         $summary .= "Restaurant: {$restaurant}\n";
         $summary .= "Total Amount: {$total} ৳\n\n";
-        $summary .= "📍 *ডেলিভারি তথ্য*\n";
-        $summary .= "নাম: " . ($billing['name'] ?? 'N/A') . "\n";
-        $summary .= "ফোন: " . ($billing['phone'] ?? 'N/A') . "\n";
-        $summary .= "ইমেইল: " . ($billing['email'] ?? 'N/A') . "\n";
-        $summary .= "ঠিকানা: " . ($billing['address'] ?? 'N/A') . "\n\n";
-        $summary .= "আমি কি অর্ডারটি প্লেস করবো? (অনলাইন পেমেন্টের ক্ষেত্রে কার্ডের তথ্য দিন, পেমেন্ট ছাড়া অর্ডার কনফার্ম হবে না)";
+        $summary .= "📍 *Delivery Information*\n";
+        $summary .= "Name: " . ($billing['name'] ?? 'N/A') . "\n";
+        $summary .= "Phone: " . ($billing['phone'] ?? 'N/A') . "\n";
+        $summary .= "Email: " . ($billing['email'] ?? 'N/A') . "\n";
+        $summary .= "Address: " . ($billing['address'] ?? 'N/A') . "\n\n";
+        $summary .= "Shall I place the order? (For online payment, please provide card details; the order won't be confirmed without payment)";
 
         return [
             'message' => $summary,

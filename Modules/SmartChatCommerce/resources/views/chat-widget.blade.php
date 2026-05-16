@@ -808,8 +808,8 @@
                 // Trigger Navbar Cart Refresh on success
                 if (data.system_message.type === 'order_placed' ||
                     data.system_message.type === 'redirect' ||
-                    (data.system_message.message && data.system_message.message.includes(
-                        'কার্টে যুক্ত করা হয়েছে'))) {
+                    (data.system_message.message && (data.system_message.message.includes(
+                        'added to your cart') || data.system_message.message.includes('কার্টে যুক্ত করা হয়েছে')))) {
                     refreshNavbarCart();
                 }
             } catch (error) {
@@ -827,7 +827,7 @@
             } else if (msg.type === 'order_summary') {
                 appendOrderSummary(msg.message, msg.metadata);
             } else if (msg.type === 'redirect') {
-                const html = `${msg.message}<br><br><a href="${msg.metadata.url}" class="sc-btn-primary" style="display:inline-block; text-decoration:none; padding:10px 20px; border-radius:12px;">এখনি পেমেন্ট সম্পন্ন করুন</a>`;
+                const html = `${msg.message}<br><br><a href="${msg.metadata.url}" class="sc-btn-primary" style="display:inline-block; text-decoration:none; padding:10px 20px; border-radius:12px;">Complete Payment Now</a>`;
                 appendMessage('system', html);
             } else {
                 appendMessage('system', msg.message);
@@ -915,7 +915,7 @@
                         </div>
                         <button class="sc-btn-primary" style="width:100%; margin-top:10px; border-radius:12px;" onclick="window.SC_AddToCart(this, '${p.name}')">Add to Cart</button>
                         <div class="size-error-msg" style="display:none; color:#FF5252; font-size:11px; margin-top:6px; text-align:center;">
-                            ⚠️ অনুগ্রহ করে একটি সাইজ সিলেক্ট করুন।
+                            ⚠️ Please select a size.
                         </div>
                     </div>
                 </div>
