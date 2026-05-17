@@ -2,8 +2,10 @@
 
 namespace Modules\POS\App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Modules\Order\App\Models\Order;
 use Modules\POS\App\Repositories\PosShiftRepository;
 use Modules\POS\App\Repositories\PosTerminalRepository;
@@ -32,6 +34,64 @@ class POSOrderController extends POSBaseController
         $products = $this->productSearch->search($restaurant->id, $q, 25);
 
         return view('pos::sale.create', compact('openShift', 'terminals', 'products', 'q'));
+    }
+
+    public function index(Request $request)
+    {
+        $restaurant = $this->restaurant();
+
+        $from = $request->query('from', now()->subDays(7)->toDateString());
+        $to = $request->query('to', now()->toDateString());
+        $q = trim((string) $request->query('q', ''));
+
+        $ordersQuery = Order::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->where('sales_channel', 'pos')
+            ->whereBetween(\DB::raw('DATE(created_at)'), [$from, $to])
+            ->latest('id');
+
+        if ($q !== '') {
+            $ordersQuery->where(function ($builder) use ($q) {
+                $builder->where('id', $q)
+                    ->orWhere('receipt_number', 'like', "%{$q}%");
+            });
+        }
+
+        $orders = $ordersQuery->paginate(25)->withQueryString();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'table' => view('pos::orders.partials.table', compact('orders'))->render(),
+                'pagination' => $orders->links()->render(),
+            ]);
+        }
+
+        return view('pos::orders.index', compact('orders', 'from', 'to', 'q'));
+    }
+
+    public function searchProducts(Request $request): JsonResponse
+    {
+        $restaurant = $this->restaurant();
+
+        $q = $request->query('q');
+        $limit = (int) ($request->query('limit') ?? 25);
+
+        $products = $this->productSearch->search($restaurant->id, $q, $limit);
+        $generalSetting = Cache::get('setting');
+        $placeholder = $generalSetting?->placeholder_image ?: null;
+
+        return response()->json([
+            'data' => $products->map(function ($p) use ($placeholder) {
+                $imagePath = $p->image ?: $placeholder;
+
+                return [
+                    'id' => (int) $p->id,
+                    'name' => (string) $p->name,
+                    'price' => (float) $p->price,
+                    'image_url' => $imagePath ? asset($imagePath) : null,
+                ];
+            })->values(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -95,7 +155,10 @@ class POSOrderController extends POSBaseController
 
         $order->load(['items.product']);
 
-        return view('pos::orders.show', compact('order'));
+        $payment = \Modules\POS\App\Models\PosPayment::where('order_id', $order->id)->first();
+        $tenderType = $payment ? $payment->tender_type : 'cash';
+
+        return view('pos::orders.show', compact('order', 'tenderType'));
     }
 
     public function receipt(Order $order)
@@ -108,4 +171,3 @@ class POSOrderController extends POSBaseController
         return view('pos::receipt.thermal', compact('order', 'restaurant'));
     }
 }
-

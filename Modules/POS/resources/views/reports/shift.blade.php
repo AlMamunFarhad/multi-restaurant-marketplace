@@ -23,6 +23,7 @@
                 <thead class="crancy-table__head">
                 <tr>
                     <th class="crancy-table__column-2 crancy-table__h2 sorting">ID</th>
+                    <th class="crancy-table__column-2 crancy-table__h2 sorting">Cashier</th>
                     <th class="crancy-table__column-2 crancy-table__h2 sorting">Opened</th>
                     <th class="crancy-table__column-2 crancy-table__h2 sorting">Closed</th>
                     <th class="crancy-table__column-2 crancy-table__h2 sorting">Status</th>
@@ -30,19 +31,24 @@
                     <th class="crancy-table__column-2 crancy-table__h2 sorting text-end">Expected</th>
                     <th class="crancy-table__column-2 crancy-table__h2 sorting text-end">Closing</th>
                     <th class="crancy-table__column-2 crancy-table__h2 sorting text-end">Variance</th>
+                    <th class="crancy-table__column-2 crancy-table__h2 sorting text-end">Orders</th>
+                    <th class="crancy-table__column-2 crancy-table__h2 sorting text-end">Total Sold</th>
                 </tr>
                 </thead>
                 <tbody class="crancy-table__body">
                 @foreach($shifts as $s)
                     <tr class="odd">
                         <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">#{{ $s->id }}</h4></td>
-                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ $s->opened_at }}</h4></td>
-                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ $s->closed_at ?? '-' }}</h4></td>
-                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ $s->status }}</h4></td>
+                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ $s->cashier?->owner_name ?: ($s->cashier?->restaurant_name ?? 'N/A') }}</h4></td>
+                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ $s->opened_at->format('M d, Y h:i A') }}</h4></td>
+                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ $s->closed_at ? $s->closed_at->format('M d, Y h:i A') : '-' }}</h4></td>
+                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ ucfirst($s->status) }}</h4></td>
                         <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ number_format((float)$s->opening_cash,2) }}</h4></td>
                         <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ $s->expected_cash !== null ? number_format((float)$s->expected_cash,2) : '-' }}</h4></td>
                         <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ $s->closing_cash !== null ? number_format((float)$s->closing_cash,2) : '-' }}</h4></td>
                         <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ $s->variance !== null ? number_format((float)$s->variance,2) : '-' }}</h4></td>
+                        <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ $s->orders_count ?? 0 }}</h4></td>
+                        <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ number_format((float)($s->total_sold ?? 0), 2) }}</h4></td>
                     </tr>
                 @endforeach
                 </tbody>

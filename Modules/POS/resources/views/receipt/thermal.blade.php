@@ -17,6 +17,8 @@
 <body>
     <div class="center" style="margin-bottom:8px;">
         <button onclick="window.print()" style="font-size:12px;padding:6px 10px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;">Print</button>
+        <a href="{{ route('pos.orders.show', $order->id) }}" style="font-size:12px;padding:6px 10px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;text-decoration:none;color:#111827;margin-left:6px;display:inline-block;">Order Details</a>
+        <a href="{{ route('pos.sale.create') }}" style="font-size:12px;padding:6px 10px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;text-decoration:none;color:#111827;margin-left:6px;display:inline-block;">New Sale</a>
     </div>
     <div class="center">
         <div class="fw-bold">{{ $restaurant->name ?? 'Restaurant' }}</div>
@@ -28,7 +30,7 @@
     <div class="small">
         <div><strong>Receipt:</strong> {{ $order->receipt_number ?? ('#'.$order->id) }}</div>
         <div><strong>Order:</strong> #{{ $order->id }}</div>
-        <div><strong>Date:</strong> {{ $order->created_at }}</div>
+        <div><strong>Date:</strong> {{ $order->created_at ? $order->created_at->format('M d, Y h:i A') : '-' }}</div>
         <div><strong>Cashier:</strong> {{ $order->cashier_id ?? '-' }}</div>
         <div><strong>Shift:</strong> {{ $order->pos_shift_id ?? '-' }}</div>
         <div><strong>Terminal:</strong> {{ $order->pos_terminal_id ?? '-' }}</div>

@@ -27,7 +27,9 @@ Route::group([
 
     // Sales
     Route::get('/sale', [POSOrderController::class, 'create'])->name('sale.create');
+    Route::get('/products/search', [POSOrderController::class, 'searchProducts'])->name('products.search');
     Route::post('/orders', [POSOrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders', [POSOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [POSOrderController::class, 'show'])->name('orders.show');
     Route::get('/orders/{order}/receipt', [POSOrderController::class, 'receipt'])->name('orders.receipt');
 
@@ -41,5 +43,5 @@ Route::group([
     Route::get('/reports/daily', [POSReportController::class, 'daily'])->name('reports.daily');
     Route::get('/reports/cashiers', [POSReportController::class, 'cashiers'])->name('reports.cashiers');
     Route::get('/reports/payments', [POSReportController::class, 'payments'])->name('reports.payments');
+    Route::get('/reports/purchase-history', [POSReportController::class, 'purchaseHistory'])->name('reports.purchase_history');
 });
-

@@ -34,5 +34,10 @@ class PosShift extends Model
         'variance' => 'decimal:2',
         'meta' => 'array',
     ];
+
+    public function cashier()
+    {
+        return $this->belongsTo(\Modules\Restaurant\Entities\Restaurant::class, 'cashier_id');
+    }
 }
 

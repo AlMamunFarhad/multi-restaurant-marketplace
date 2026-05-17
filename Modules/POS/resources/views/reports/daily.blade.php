@@ -35,7 +35,7 @@
                 <tbody class="crancy-table__body">
                 @foreach($rows as $r)
                     <tr class="odd">
-                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ $r->d }}</h4></td>
+                        <td class="crancy-table__column-2 crancy-table__data-2"><h4 class="crancy-table__product-title">{{ \Carbon\Carbon::parse($r->d)->format('M d, Y') }}</h4></td>
                         <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ $r->orders_count }}</h4></td>
                         <td class="crancy-table__column-2 crancy-table__data-2 text-end"><h4 class="crancy-table__product-title">{{ number_format((float)$r->gross_sales,2) }}</h4></td>
                     </tr>

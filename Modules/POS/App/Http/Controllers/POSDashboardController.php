@@ -30,7 +30,28 @@ class POSDashboardController extends POSBaseController
             ->whereDate('created_at', now()->toDateString())
             ->count();
 
-        return view('pos::dashboard', compact('openShift', 'todaySales', 'todayOrders'));
+        $last7Days = collect();
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->toDateString();
+            $sales = Order::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->where('sales_channel', 'pos')
+                ->whereDate('created_at', $date)
+                ->sum('grand_total');
+            $orders = Order::query()
+                ->where('restaurant_id', $restaurant->id)
+                ->where('sales_channel', 'pos')
+                ->whereDate('created_at', $date)
+                ->count();
+            $last7Days->push([
+                'date' => now()->subDays($i)->format('M d'),
+                'sales' => (float)$sales,
+                'orders' => $orders
+            ]);
+        }
+        $chartData = $last7Days;
+
+        return view('pos::dashboard', compact('openShift', 'todaySales', 'todayOrders', 'chartData'));
     }
 }
 

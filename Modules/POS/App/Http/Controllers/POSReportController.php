@@ -5,6 +5,7 @@ namespace Modules\POS\App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\Order\App\Models\Order;
+use Modules\Order\App\Models\OrderItem;
 use Modules\POS\App\Models\PosPayment;
 use Modules\POS\App\Models\PosShift;
 
@@ -20,6 +21,12 @@ class POSReportController extends POSBaseController
         $restaurant = $this->restaurant();
 
         $shifts = PosShift::query()
+            ->with(['cashier'])
+            ->select([
+                'pos_shifts.*',
+                DB::raw('(SELECT COUNT(*) FROM orders WHERE orders.pos_shift_id = pos_shifts.id) as orders_count'),
+                DB::raw('(SELECT COALESCE(SUM(grand_total), 0) FROM orders WHERE orders.pos_shift_id = pos_shifts.id) as total_sold'),
+            ])
             ->where('restaurant_id', $restaurant->id)
             ->latest('opened_at')
             ->limit(50)
@@ -91,5 +98,79 @@ class POSReportController extends POSBaseController
 
         return view('pos::reports.payments', compact('rows', 'from', 'to'));
     }
-}
 
+    public function purchaseHistory(Request $request)
+    {
+        $restaurant = $this->restaurant();
+        $cashierId = $this->cashierId();
+        $from = $request->query('from', now()->subDays(30)->toDateString());
+        $to = $request->query('to', now()->toDateString());
+
+        $orders = Order::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->where('sales_channel', 'pos')
+            ->where('cashier_id', $cashierId)
+            ->whereBetween(DB::raw('DATE(created_at)'), [$from, $to])
+            ->with(['items.product'])
+            ->latest('id')
+            ->limit(200)
+            ->get();
+
+        $orderIds = $orders->pluck('id')->all();
+
+        $totalDueAmount = (float) $orders->sum('grand_total');
+
+        $totalPaidAmount = (float) PosPayment::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->where('cashier_id', $cashierId)
+            ->where('status', 'captured')
+            ->whereBetween(DB::raw('DATE(created_at)'), [$from, $to])
+            ->sum('amount');
+
+        $totalProductsBought = 0;
+        if (count($orderIds) > 0) {
+            $totalProductsBought = (int) OrderItem::query()->whereIn('order_id', $orderIds)->sum('qty');
+        }
+
+        $purchasedProducts = [];
+        foreach ($orders as $order) {
+            foreach ($order->items as $item) {
+                $pid = (int) $item->product_id;
+                if (!isset($purchasedProducts[$pid])) {
+                    $purchasedProducts[$pid] = [
+                        'product_id' => $pid,
+                        'name' => $item->product?->name ?? ('#' . $pid),
+                        'qty' => 0,
+                        'total' => 0.0,
+                        'orders' => [],
+                    ];
+                }
+
+                $purchasedProducts[$pid]['qty'] += (int) $item->qty;
+                $purchasedProducts[$pid]['total'] += (float) $item->total;
+                $purchasedProducts[$pid]['orders'][$order->id] = true;
+            }
+        }
+
+        $purchasedProducts = collect($purchasedProducts)
+            ->map(function ($row) {
+                $ordersCount = is_array($row['orders']) ? count($row['orders']) : 0;
+                unset($row['orders']);
+                $row['orders_count'] = $ordersCount;
+                $row['avg_price'] = $row['qty'] > 0 ? ($row['total'] / $row['qty']) : 0.0;
+                return $row;
+            })
+            ->sortByDesc('qty')
+            ->values();
+
+        return view('pos::reports.purchase_history', compact(
+            'from',
+            'to',
+            'orders',
+            'totalDueAmount',
+            'totalPaidAmount',
+            'totalProductsBought',
+            'purchasedProducts'
+        ));
+    }
+}

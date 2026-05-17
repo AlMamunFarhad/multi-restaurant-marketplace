@@ -39,6 +39,7 @@
                     <ul class="menu-bar__one-dropdown">
                         <li><a href="{{ route('pos.dashboard') }}"><span class="menu-bar__text"><span class="menu-bar__name">Dashboard</span></span></a></li>
                         <li><a href="{{ route('pos.sale.create') }}"><span class="menu-bar__text"><span class="menu-bar__name">New Sale</span></span></a></li>
+                        <li><a href="{{ route('pos.orders.index') }}"><span class="menu-bar__text"><span class="menu-bar__name">Orders</span></span></a></li>
                         <li><a href="{{ route('pos.shift.index') }}"><span class="menu-bar__text"><span class="menu-bar__name">Shift</span></span></a></li>
                         <li><a href="{{ route('pos.reports.index') }}"><span class="menu-bar__text"><span class="menu-bar__name">Reports</span></span></a></li>
                     </ul>

@@ -24,7 +24,7 @@
                 <div class="pos-product-meta"><strong>Receipt:</strong> {{ $order->receipt_number ?? '-' }}</div>
                 <div class="pos-product-meta"><strong>Payment:</strong> {{ $order->payment_status }}</div>
                 <div class="pos-product-meta"><strong>Total:</strong> {{ number_format((float)$order->grand_total,2) }}</div>
-                <div class="pos-product-meta"><strong>Paid at:</strong> {{ $order->paid_at ?? '-' }}</div>
+                <div class="pos-product-meta"><strong>Paid at:</strong> {{ $order->paid_at ? \Carbon\Carbon::parse($order->paid_at)->format('M d, Y h:i A') : '-' }}</div>
 
                 <div class="mt-3">
                     <div class="fw-bold mb-2">Items</div>
@@ -63,10 +63,10 @@
                     <div class="mb-2">
                         <label class="form-label">Method</label>
                         <select class="form-control" name="refund_method">
-                            <option value="cash">Cash</option>
-                            <option value="card_external">Card (External)</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="other">Other</option>
+                            <option value="cash" {{ ($tenderType ?? 'cash') === 'cash' ? 'selected' : '' }}>Cash</option>
+                            <option value="card_external" {{ ($tenderType ?? '') === 'card_external' ? 'selected' : '' }}>Card (External)</option>
+                            <option value="bank_transfer" {{ ($tenderType ?? '') === 'bank_transfer' ? 'selected' : '' }}>Bank Transfer</option>
+                            <option value="other" {{ ($tenderType ?? '') === 'other' ? 'selected' : '' }}>Other</option>
                         </select>
                     </div>
                     <div class="mb-2">
