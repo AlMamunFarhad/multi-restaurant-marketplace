@@ -424,4 +424,17 @@ class CartController extends Controller
     }
 
 
+
+    public function get_mini_cart()
+    {
+        $carts = session()->get('cart', []);
+        $mini_cart = view('frontend.carts.mini_cart', [
+            'carts' => $carts
+        ])->render();
+
+        return response()->json([
+            'mini_cart' => $mini_cart,
+            'cart_qty' => count($carts),
+        ]);
+    }
 }

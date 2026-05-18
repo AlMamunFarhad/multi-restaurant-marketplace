@@ -1,0 +1,11 @@
+{
+    "name": "POS",
+    "alias": "pos",
+    "description": "Point of Sale system",
+    "keywords": ["pos", "point-of-sale"],
+    "priority": 0,
+    "providers": [
+        "Modules\\POS\\App\\Providers\\POSServiceProvider"
+    ],
+    "files": []
+}

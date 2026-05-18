@@ -1,0 +1,31 @@
+{
+    "name": "nwidart/smartchatcommerce",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\SmartChatCommerce\\": "",
+            "Modules\\SmartChatCommerce\\App\\": "app/",
+            "Modules\\SmartChatCommerce\\Database\\Factories\\": "database/factories/",
+            "Modules\\SmartChatCommerce\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\SmartChatCommerce\\Tests\\": "tests/"
+        }
+    }
+}

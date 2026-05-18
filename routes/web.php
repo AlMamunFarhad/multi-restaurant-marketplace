@@ -178,6 +178,7 @@ Route::group(['middleware' => [ 'HtmlSpecialchars', 'MaintenanceMode']], functio
     Route::get('/cart/increment/{product_id}', [CartController::class,'cart_increment'])->name('cart.increment');
     Route::get('/cart/decrement/{product_id}', [CartController::class,'cart_decrement'])->name('cart.decrement');
     Route::post('/cart/update/{product_id}', [CartController::class,'cart_update'])->name('update.cart');
+    Route::get('/cart/get-mini-cart', [CartController::class, 'get_mini_cart'])->name('cart.get-mini-cart');
 
     Route::post('/apply-coupon', [CartController::class, 'apply_coupon'])->name('apply.coupon');
     Route::delete('/remove-coupon', [CartController::class, 'remove_coupon'])->name('remove.coupon');

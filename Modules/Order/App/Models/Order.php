@@ -19,7 +19,22 @@ class Order extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected $fillable = [];
+    protected $fillable = [
+        'user_id',
+        'restaurant_id',
+        'order_type',
+        'delivery_day',
+        'delivery_charge',
+        'vat',
+        'total',
+        'grand_total',
+        'payment_method',
+        'payment_status',
+        'order_status',
+        'is_guest',
+        'delivery_address',
+        'time_slot_id'
+    ];
 
     public function restaurant(): BelongsTo
     {
@@ -44,5 +59,10 @@ class Order extends Model
 
     public function deliveryman(){
         return $this->belongsTo(DeliveryMan::class, 'delivery_man_id', 'id');
+    }
+
+    public function posShift(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\POS\App\Models\PosShift::class, 'pos_shift_id', 'id');
     }
 }

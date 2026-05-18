@@ -1,0 +1,18 @@
+{
+    "name": "modules/pos",
+    "description": "POS module for Foodigo",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\\\POS\\\\": ""
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\\\POS\\\\App\\\\Providers\\\\POSServiceProvider"
+            ]
+        }
+    }
+}
+

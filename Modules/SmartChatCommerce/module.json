@@ -1,0 +1,11 @@
+{
+    "name": "SmartChatCommerce",
+    "alias": "smartchatcommerce",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SmartChatCommerce\\App\\Providers\\SmartChatCommerceServiceProvider"
+    ],
+    "files": []
+}
