@@ -23,6 +23,7 @@ class PosShift extends Model
         'variance',
         'status',
         'meta',
+        'user_name',
     ];
 
     protected $casts = [

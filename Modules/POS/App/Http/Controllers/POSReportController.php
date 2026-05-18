@@ -109,7 +109,6 @@ class POSReportController extends POSBaseController
         $orders = Order::query()
             ->where('restaurant_id', $restaurant->id)
             ->where('sales_channel', 'pos')
-            ->where('cashier_id', $cashierId)
             ->whereBetween(DB::raw('DATE(created_at)'), [$from, $to])
             ->with(['items.product'])
             ->latest('id')
@@ -122,7 +121,6 @@ class POSReportController extends POSBaseController
 
         $totalPaidAmount = (float) PosPayment::query()
             ->where('restaurant_id', $restaurant->id)
-            ->where('cashier_id', $cashierId)
             ->where('status', 'captured')
             ->whereBetween(DB::raw('DATE(created_at)'), [$from, $to])
             ->sum('amount');
@@ -172,5 +170,38 @@ class POSReportController extends POSBaseController
             'totalProductsBought',
             'purchasedProducts'
         ));
+    }
+
+    public function dueCustomers(Request $request)
+    {
+        $restaurant = $this->restaurant();
+        
+        $from = $request->query('from');
+        $to = $request->query('to');
+        $q = $request->query('q');
+
+        $query = Order::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->where('sales_channel', 'pos')
+            ->where('due_amount', '>', 0)
+            ->with(['items', 'deliveryman', 'restaurant', 'posShift']);
+
+        if ($from && $to) {
+            $query->whereBetween(DB::raw('DATE(created_at)'), [$from, $to]);
+        }
+
+        if ($q) {
+            $cleanQ = ltrim($q, '#');
+            $query->where(function ($qb) use ($q, $cleanQ) {
+                $qb->where('id', $cleanQ)
+                   ->orWhere('pos_customer_name', 'like', "%{$q}%")
+                   ->orWhere('pos_customer_phone', 'like', "%{$q}%")
+                   ->orWhere('receipt_number', 'like', "%{$q}%");
+            });
+        }
+
+        $dueOrders = $query->latest('id')->paginate(20)->withQueryString();
+
+        return view('pos::reports.due_customers', compact('dueOrders', 'from', 'to', 'q'));
     }
 }

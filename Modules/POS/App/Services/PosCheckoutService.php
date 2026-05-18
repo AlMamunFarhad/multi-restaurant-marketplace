@@ -88,6 +88,12 @@ class PosCheckoutService
             $order->pos_shift_id = $payload['pos_shift_id'] ?? null;
             $order->cashier_id = $cashierId;
             $order->receipt_number = $receiptMeta['receipt_number'];
+            
+            $order->paid_amount = (float) ($payload['totals']['paid_amount'] ?? 0);
+            $order->due_amount = (float) ($payload['totals']['due_amount'] ?? 0);
+            $order->pos_customer_name = $payload['pos_customer_name'] ?? null;
+            $order->pos_customer_phone = $payload['pos_customer_phone'] ?? null;
+            $order->pos_customer_address = $payload['pos_customer_address'] ?? null;
 
             $order->save();
 
@@ -142,6 +148,7 @@ class PosCheckoutService
                 $order->paid_at = now();
             } else {
                 $order->payment_status = 'partial';
+                $order->paid_at = now(); // partial payment was made at this time
             }
             $order->save();
 

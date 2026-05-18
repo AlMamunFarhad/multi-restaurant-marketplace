@@ -122,7 +122,17 @@ class POSOrderController extends POSBaseController
             'totals.discount_amount' => 'nullable|numeric|min:0',
             'totals.delivery_charge' => 'nullable|numeric|min:0',
             'totals.grand_total' => 'required|numeric|min:0.01',
+            'totals.paid_amount' => 'nullable|numeric|min:0',
+            'totals.due_amount' => 'nullable|numeric|min:0',
+            'pos_customer_name' => 'nullable|string|max:255',
+            'pos_customer_phone' => 'nullable|string|max:50',
+            'pos_customer_address' => 'nullable|string|max:1000',
         ]);
+
+        $paymentsSum = (float) array_sum(array_column($payload['payments'], 'amount'));
+        if ($paymentsSum > (float) $payload['totals']['grand_total']) {
+            return back()->with(['message' => 'Total paid amount cannot exceed Grand Total', 'alert-type' => 'error']);
+        }
 
         $terminalId = $payload['pos_terminal_id'] ? (int) $payload['pos_terminal_id'] : null;
         if ($terminalId) {
@@ -143,6 +153,9 @@ class POSOrderController extends POSBaseController
             'order_type' => 'pickup',
             'delivery_day' => now()->toDateString(),
             'time_slot_id' => 0,
+            'pos_customer_name' => $payload['pos_customer_name'] ?? null,
+            'pos_customer_phone' => $payload['pos_customer_phone'] ?? null,
+            'pos_customer_address' => $payload['pos_customer_address'] ?? null,
         ]);
 
         return redirect()->route('pos.orders.receipt', $order->id)->with(['message' => 'Sale completed', 'alert-type' => 'success']);
@@ -166,8 +179,72 @@ class POSOrderController extends POSBaseController
         $restaurant = $this->restaurant();
         abort_unless((int) $order->restaurant_id === (int) $restaurant->id, 404);
 
-        $order->load(['items.product']);
+        $order->load(['items.product', 'posShift']);
+        $payments = \Modules\POS\App\Models\PosPayment::where('order_id', $order->id)->get();
 
-        return view('pos::receipt.thermal', compact('order', 'restaurant'));
+        return view('pos::receipt.thermal', compact('order', 'restaurant', 'payments'));
+    }
+
+    public function collectDue(Request $request, Order $order): RedirectResponse
+    {
+        $restaurant = $this->restaurant();
+        abort_unless((int) $order->restaurant_id === (int) $restaurant->id, 404);
+
+        if ((float) $order->due_amount <= 0) {
+            return back()->with(['message' => 'This order has no outstanding due amount', 'alert-type' => 'error']);
+        }
+
+        $cashierId = $this->cashierId();
+        $openShift = $this->shiftRepository->getOpenShiftForCashier($restaurant->id, $cashierId);
+        if (!$openShift) {
+            return back()->with(['message' => 'Open a shift first to collect due payment', 'alert-type' => 'error']);
+        }
+
+        $payload = $request->validate([
+            'amount' => 'required|numeric|min:0.01',
+            'tender_type' => 'required|string|max:50',
+            'reference' => 'nullable|string|max:255',
+        ]);
+
+        $collectAmount = (float) $payload['amount'];
+        if ($collectAmount > (float) $order->due_amount) {
+            return back()->with(['message' => 'Collection amount cannot exceed outstanding due amount', 'alert-type' => 'error']);
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($order, $restaurant, $cashierId, $openShift, $payload, $collectAmount) {
+            // 1. Create new payment transaction
+            \Modules\POS\App\Models\PosPayment::query()->create([
+                'order_id' => $order->id,
+                'restaurant_id' => $restaurant->id,
+                'pos_shift_id' => $openShift->id,
+                'pos_terminal_id' => $order->pos_terminal_id,
+                'cashier_id' => $cashierId,
+                'tender_type' => $payload['tender_type'],
+                'amount' => $collectAmount,
+                'reference' => $payload['reference'] ?? null,
+                'status' => 'captured',
+            ]);
+
+            // 2. Adjust paid & due amounts on order
+            $newPaid = (float) $order->paid_amount + $collectAmount;
+            $newDue = (float) $order->due_amount - $collectAmount;
+
+            $order->paid_amount = $newPaid;
+            $order->due_amount = $newDue;
+
+            if ($newDue <= 0) {
+                $order->payment_status = 'success';
+            } else {
+                $order->payment_status = 'partial';
+            }
+
+            $order->paid_at = now();
+            $order->save();
+
+            // 3. Recalculate shift expected cash via listener
+            event(new \Modules\POS\App\Events\PosOrderCompleted($order->id));
+        });
+
+        return redirect()->route('pos.orders.show', $order->id)->with(['message' => 'Due payment collected successfully', 'alert-type' => 'success']);
     }
 }

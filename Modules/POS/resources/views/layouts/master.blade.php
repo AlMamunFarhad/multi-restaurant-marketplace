@@ -13,8 +13,8 @@
     <style>
         /* POS GLOBAL PREMIUM DESIGN SYSTEM */
         :root {
-            --pos-primary: #6366f1;
-            --pos-primary-hover: #4f46e5;
+            --pos-primary: #ea580c;
+            --pos-primary-hover: #c2410c;
             --pos-secondary: #10b981;
             --pos-bg-card: #ffffff;
             --pos-border: rgba(226, 232, 240, 0.8);
@@ -46,7 +46,7 @@
 
         .pos-kpi .pos-kpi-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 14px 28px rgba(99, 102, 241, 0.1), 0 10px 10px rgba(99, 102, 241, 0.05);
+            box-shadow: 0 14px 28px rgba(234, 88, 12, 0.1), 0 10px 10px rgba(234, 88, 12, 0.05);
         }
 
         .pos-kpi .pos-kpi-label {
@@ -84,9 +84,8 @@
             border-radius: 10px !important;
             border: 1px solid #e2e8f0 !important;
             padding: 10px 14px !important;
-            transition: all 0.2s ease-in-out !important;
+            transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out !important;
             font-size: 14px !important;
-            height: auto !important;
             background-color: #f8fafc !important;
             color: #1e293b !important;
         }
@@ -94,7 +93,7 @@
         .pos-input:focus, .form-control:focus, .form-select:focus {
             outline: none !important;
             border-color: var(--pos-primary) !important;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15) !important;
             background-color: #ffffff !important;
         }
 
@@ -147,14 +146,14 @@
         }
 
         .pos-action-btn--primary {
-            background: linear-gradient(135deg, var(--pos-primary) 0%, #4338ca 100%);
+            background: linear-gradient(135deg, var(--pos-primary) 0%, var(--pos-primary-hover) 100%);
             color: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
         }
 
         .pos-action-btn--primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 8px 20px rgba(234, 88, 12, 0.4);
         }
 
         .pos-action-btn--secondary {

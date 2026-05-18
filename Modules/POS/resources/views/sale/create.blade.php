@@ -120,9 +120,8 @@
             border-radius: 10px !important;
             border: 1px solid #e2e8f0 !important;
             padding: 10px 14px !important;
-            transition: all 0.2s ease-in-out !important;
+            transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out !important;
             font-size: 13px !important;
-            height: auto !important;
         }
 
         .form-control:focus,
@@ -134,11 +133,12 @@
 
         /* Pricing Totals Box */
         .pos-total-box {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+            background: #ffffff !important;
             border-radius: 14px !important;
             padding: 16px 20px !important;
-            box-shadow: 0 8px 16px rgba(15, 23, 42, 0.15) !important;
-            color: #ffffff !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #1e293b !important;
         }
 
         .pos-total-line {
@@ -146,10 +146,11 @@
             justify-content: space-between;
             align-items: center;
             font-size: 13px;
-            opacity: 0.9;
+            font-weight: 600;
             margin: 8px 0;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            border-bottom: 1px dashed #e2e8f0;
             padding-bottom: 8px;
+            color: #475569;
         }
 
         .pos-total-line:last-of-type {
@@ -157,19 +158,21 @@
         }
 
         .pos-total-line input {
-            background: rgba(255, 255, 255, 0.1) !important;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
-            color: #ffffff !important;
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #1e293b !important;
             text-align: right;
             width: 90px;
             padding: 4px 8px !important;
             border-radius: 6px !important;
             font-size: 12px !important;
+            font-weight: 700;
         }
 
         .pos-total-line input:focus {
-            background: rgba(255, 255, 255, 0.15) !important;
-            border-color: #818cf8 !important;
+            background: #ffffff !important;
+            border-color: var(--pos-primary) !important;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15) !important;
         }
 
         .pos-total-grand {
@@ -178,8 +181,8 @@
             font-size: 18px;
             font-weight: 800;
             margin-top: 14px;
-            color: #ffffff;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            color: #0f172a;
+            border-top: 1px solid #cbd5e1;
             padding-top: 14px;
         }
 
@@ -403,38 +406,102 @@
                             </table>
                         </div>
 
-                        <div class="mt-2">
-                            <div class="fw-bold mb-2">Payments</div>
-                            <div id="pos-payments"></div>
-                            <button type="button" class="crancy-btn" id="pos-add-payment"><i class="fas fa-plus"></i> Add
-                                payment</button>
+                        <!-- Due Customer Modal -->
+                        <div class="modal fade" id="posDueCustomerModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content" style="border-radius: 16px;">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title fw-bold">Due Customer Information</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="alert alert-info" style="font-size: 13px;">If the order has a due
+                                            amount, these fields are required.</div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Customer Name <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="text" class="form-control pos-input" id="pos-due-name"
+                                                name="pos_customer_name" placeholder="John Doe">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Phone Number <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="text" class="form-control pos-input" id="pos-due-phone"
+                                                name="pos_customer_phone" placeholder="01XXX...">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Address <span class="text-danger">*</span></label>
+                                            <textarea class="form-control pos-input" id="pos-due-address" name="pos_customer_address" rows="2"
+                                                placeholder="Street..."></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="crancy-btn w-100 pos-action-btn--primary"
+                                            data-bs-dismiss="modal" style="justify-content:center;">Save Info</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                        <!-- End Modal -->
 
                         <div class="mt-3 pos-total-box">
-                            <div class="pos-total-line"><span>Subtotal</span><span id="pos-subtotal-text">0.00</span></div>
-                            <div class="pos-total-line">
-                                <span>VAT</span>
-                                <span><input class="form-control form-control-sm"
-                                        style="max-width:120px; display:inline-block;" name="totals[vat]" id="pos-vat"
-                                        value="0"></span>
+                            <div class="pos-total-line"><span>Subtotal</span><span id="pos-subtotal-text">0.00</span>
                             </div>
                             <div class="pos-total-line">
-                                <span>Discount</span>
-                                <span><input class="form-control form-control-sm"
-                                        style="max-width:120px; display:inline-block;" name="totals[discount_amount]"
-                                        id="pos-discount" value="0"></span>
+                                <span>VAT (%) <small class="text-muted" id="pos-vat-amount-display">($0.00)</small></span>
+                                <span><input class="form-control form-control-sm" type="number" step="0.1"
+                                        min="0" max="100" style="max-width:120px; display:inline-block;"
+                                        id="pos-vat-percentage" value="0"></span>
+                            </div>
+                            <div class="pos-total-line">
+                                <span>Discount (%) <small class="text-muted"
+                                        id="pos-discount-amount-display">(-$0.00)</small></span>
+                                <span><input class="form-control form-control-sm" type="number" step="0.1"
+                                        min="0" max="100" style="max-width:120px; display:inline-block;"
+                                        id="pos-discount-percentage" value="0"></span>
                             </div>
                             <div class="pos-total-grand"><span>Grand Total</span><span
                                     id="pos-grand-total-text">0.00</span></div>
 
+                            <!-- Dynamic Paid & Due Summary Display -->
+                            <div class="pos-total-line mt-2 pt-2 border-top"
+                                style="border-top: 1px dashed rgba(0,0,0,0.1) !important;">
+                                <span>Total Paid</span>
+                                <span id="pos-total-paid-text" style="font-weight: 700; color: #16a34a;">0.00</span>
+                            </div>
+                            <div class="pos-total-line" id="pos-due-line-wrapper" style="display: none;">
+                                <span>Remaining Due</span>
+                                <span id="pos-total-due-text" style="font-weight: 700; color: #ef4444;">0.00</span>
+                            </div>
+
+                            <!-- Real numeric dollar amounts submitted to backend -->
                             <input class="form-control d-none" name="totals[subtotal]" id="pos-subtotal" readonly>
+                            <input class="form-control d-none" name="totals[vat]" id="pos-vat" readonly>
+                            <input class="form-control d-none" name="totals[discount_amount]" id="pos-discount" readonly>
                             <input class="form-control d-none" name="totals[grand_total]" id="pos-grand-total" readonly>
+                            <input class="form-control d-none" name="totals[paid_amount]" id="pos-paid-amount" readonly>
+                            <input class="form-control d-none" name="totals[due_amount]" id="pos-due-amount" readonly>
                         </div>
+                        <div class="mt-2">
+                            <div class="fw-bold mb-2">Payments</div>
+                            <div id="pos-payments"></div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="crancy-btn" id="pos-add-payment"><i
+                                        class="fas fa-plus"></i> Add
+                                    payment</button>
+                                <button type="button" class="crancy-btn" data-bs-toggle="modal"
+                                    data-bs-target="#posDueCustomerModal" style="background: #f1f5f9;"><i
+                                        class="fas fa-user-tag"></i> Due Customer Info</button>
+                            </div>
+                        </div>
+
 
                         <div class="mt-3 d-flex gap-2">
                             <button type="button" class="crancy-btn delete_danger_btn" id="pos-clear-cart"><i
                                     class="fas fa-trash"></i> Clear</button>
-                            <button class="crancy-btn flex-grow-1" style="justify-content:center; background:#16a34a;"
+                            <button type="button" class="crancy-btn flex-grow-1 pos-action-btn--primary"
+                                style="justify-content:center; border: none !important;" id="pos-submit-sale"
                                 {{ $openShift ? '' : 'disabled' }}>
                                 <i class="fas fa-check"></i> Complete Sale
                             </button>
@@ -459,6 +526,12 @@
                 const subtotalText = document.getElementById('pos-subtotal-text');
                 const grandTotalText = document.getElementById('pos-grand-total-text');
                 const clearBtn = document.getElementById('pos-clear-cart');
+                const submitBtn = document.getElementById('pos-submit-sale');
+                const dueNameEl = document.getElementById('pos-due-name');
+                const duePhoneEl = document.getElementById('pos-due-phone');
+                const dueAddressEl = document.getElementById('pos-due-address');
+                const paidAmountEl = document.getElementById('pos-paid-amount');
+                const dueAmountEl = document.getElementById('pos-due-amount');
                 const productListEl = document.getElementById('pos-product-list');
                 const productCountEl = document.getElementById('pos-products-count');
                 const productSearchEl = document.getElementById('pos-product-search');
@@ -541,11 +614,11 @@
                 try {
                     const cachedVat = localStorage.getItem(STORAGE_KEY_VAT);
                     if (cachedVat !== null) {
-                        vatEl.value = cachedVat;
+                        document.getElementById('pos-vat-percentage').value = cachedVat;
                     }
                     const cachedDiscount = localStorage.getItem(STORAGE_KEY_DISCOUNT);
                     if (cachedDiscount !== null) {
-                        discountEl.value = cachedDiscount;
+                        document.getElementById('pos-discount-percentage').value = cachedDiscount;
                     }
                 } catch (e) {
                     console.error('Failed to load cached VAT/discount', e);
@@ -593,13 +666,55 @@
 
                 function recalc() {
                     const subtotal = cart.reduce((s, i) => s + (i.total || 0), 0);
-                    const vat = Number(vatEl.value || 0);
-                    const discount = Number(discountEl.value || 0);
-                    const grand = Math.max(0, subtotal + vat - discount);
+                    const vatPercent = Number(document.getElementById('pos-vat-percentage').value || 0);
+                    const discountPercent = Number(document.getElementById('pos-discount-percentage').value || 0);
+
+                    const vatAmount = subtotal * (vatPercent / 100);
+                    const discountAmount = subtotal * (discountPercent / 100);
+
+                    const grand = Math.max(0, subtotal + vatAmount - discountAmount);
+
                     subtotalEl.value = money(subtotal);
+                    vatEl.value = money(vatAmount);
+                    discountEl.value = money(discountAmount);
                     grandTotalEl.value = money(grand);
+
                     subtotalText.textContent = money(subtotal);
                     grandTotalText.textContent = money(grand);
+
+                    document.getElementById('pos-vat-amount-display').textContent = '($' + money(vatAmount) + ')';
+                    document.getElementById('pos-discount-amount-display').textContent = '(-$' + money(discountAmount) +
+                        ')';
+
+                    // Auto-adjust payments to fit within the new Grand Total
+                    let totalPaid = 0;
+                    payments.forEach((p, idx) => {
+                        if (totalPaid + p.amount > grand) {
+                            p.amount = Math.max(0, grand - totalPaid);
+                        }
+                        totalPaid += p.amount;
+
+                        // Dynamically update the input element in the DOM if rendered
+                        const inputEl = paymentsBox.querySelector(`input[name="payments[${idx}][amount]"]`);
+                        if (inputEl) {
+                            inputEl.value = money(p.amount);
+                        }
+                    });
+
+                    // Save the adjusted payments
+                    savePaymentsToStorage();
+
+                    // Calculate and render remaining due
+                    const remainingDue = Math.max(0, grand - totalPaid);
+                    document.getElementById('pos-total-paid-text').textContent = money(totalPaid);
+                    document.getElementById('pos-total-due-text').textContent = money(remainingDue);
+
+                    const dueWrapper = document.getElementById('pos-due-line-wrapper');
+                    if (remainingDue > 0) {
+                        dueWrapper.style.display = 'flex';
+                    } else {
+                        dueWrapper.style.display = 'none';
+                    }
                 }
 
                 function renderCart() {
@@ -655,6 +770,7 @@
                         paymentsBox.appendChild(row);
                     });
                     savePaymentsToStorage();
+                    recalc(); // Sync Paid & Due visual indicators instantly!
                 }
 
                 if (productListEl) {
@@ -786,9 +902,13 @@
                 });
 
                 addPaymentBtn.addEventListener('click', () => {
+                    const grand = Number(grandTotalEl.value || 0);
+                    const paid = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+                    const remaining = Math.max(0, grand - paid);
+
                     payments.push({
                         tender_type: 'cash',
-                        amount: Number(grandTotalEl.value || 0) || 0
+                        amount: remaining
                     });
                     renderPayments();
                 });
@@ -802,6 +922,31 @@
                     }
                 });
 
+                paymentsBox.addEventListener('input', (e) => {
+                    const el = e.target;
+                    const idx = Number(el.dataset.payIdx);
+                    if (isNaN(idx)) return;
+
+                    if (el.name.includes('[amount]')) {
+                        const amt = Number(el.value || 0);
+                        const grand = Number(grandTotalEl.value || 0);
+                        const otherSum = payments.reduce((sum, p, i) => i === idx ? sum : sum + Number(p.amount ||
+                            0), 0);
+
+                        if (grand > 0 && otherSum + amt > grand) {
+                            const allowed = Math.max(0, grand - otherSum);
+                            alert("Total paid amount cannot exceed Grand Total (" + grand.toFixed(2) +
+                                "). Adjusting payment to allowed maximum (" + allowed.toFixed(2) + ").");
+                            payments[idx].amount = allowed;
+                            el.value = money(allowed);
+                        } else {
+                            payments[idx].amount = amt;
+                        }
+                    }
+                    savePaymentsToStorage();
+                    recalc();
+                });
+
                 paymentsBox.addEventListener('change', (e) => {
                     const el = e.target;
                     const idx = Number(el.dataset.payIdx);
@@ -810,17 +955,32 @@
                     if (el.name.includes('[tender_type]')) {
                         payments[idx].tender_type = el.value;
                     } else if (el.name.includes('[amount]')) {
-                        payments[idx].amount = Number(el.value || 0);
+                        const amt = Number(el.value || 0);
+                        const grand = Number(grandTotalEl.value || 0);
+                        const otherSum = payments.reduce((sum, p, i) => i === idx ? sum : sum + Number(p.amount ||
+                            0), 0);
+
+                        if (grand > 0 && otherSum + amt > grand) {
+                            const allowed = Math.max(0, grand - otherSum);
+                            payments[idx].amount = allowed;
+                            el.value = money(allowed);
+                        } else {
+                            payments[idx].amount = amt;
+                        }
                     }
                     savePaymentsToStorage();
-                });
-
-                vatEl.addEventListener('input', () => {
-                    localStorage.setItem(STORAGE_KEY_VAT, vatEl.value);
                     recalc();
                 });
-                discountEl.addEventListener('input', () => {
-                    localStorage.setItem(STORAGE_KEY_DISCOUNT, discountEl.value);
+
+                const vatPercentInput = document.getElementById('pos-vat-percentage');
+                const discountPercentInput = document.getElementById('pos-discount-percentage');
+
+                vatPercentInput.addEventListener('input', () => {
+                    localStorage.setItem(STORAGE_KEY_VAT, vatPercentInput.value);
+                    recalc();
+                });
+                discountPercentInput.addEventListener('input', () => {
+                    localStorage.setItem(STORAGE_KEY_DISCOUNT, discountPercentInput.value);
                     recalc();
                 });
 
@@ -830,8 +990,8 @@
                         tender_type: 'cash',
                         amount: 0
                     }];
-                    vatEl.value = '0';
-                    discountEl.value = '0';
+                    vatPercentInput.value = '0';
+                    discountPercentInput.value = '0';
                     localStorage.removeItem(STORAGE_KEY_CART);
                     localStorage.removeItem(STORAGE_KEY_PAYMENTS);
                     localStorage.removeItem(STORAGE_KEY_VAT);
@@ -840,17 +1000,39 @@
                     renderPayments();
                 });
 
-                form.addEventListener('submit', (e) => {
+                submitBtn.addEventListener('click', () => {
                     if (cart.length < 1) {
-                        e.preventDefault();
                         alert('Cart is empty. Please add at least one product.');
                         return;
                     }
                     const grand = Number(grandTotalEl.value || 0);
                     if (grand <= 0) {
-                        e.preventDefault();
                         alert('Grand total must be greater than 0.');
                         return;
+                    }
+
+                    const paid = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+                    if (paid > grand) {
+                        alert("Total paid amount cannot exceed Grand Total (" + grand.toFixed(2) + ").");
+                        return;
+                    }
+                    const due = Math.max(0, grand - paid);
+
+                    paidAmountEl.value = paid;
+                    dueAmountEl.value = due;
+
+                    if (due > 0) {
+                        if (!dueNameEl.value.trim() || !duePhoneEl.value.trim() || !dueAddressEl.value.trim()) {
+                            // Needs due info
+                            if (window.bootstrap && window.bootstrap.Modal) {
+                                const myModal = new window.bootstrap.Modal(document.getElementById(
+                                    'posDueCustomerModal'));
+                                myModal.show();
+                            } else {
+                                alert("Due customer information is required! Please click 'Due Customer Info'.");
+                            }
+                            return;
+                        }
                     }
 
                     // Clear storage on successful submit
@@ -858,6 +1040,8 @@
                     localStorage.removeItem(STORAGE_KEY_PAYMENTS);
                     localStorage.removeItem(STORAGE_KEY_VAT);
                     localStorage.removeItem(STORAGE_KEY_DISCOUNT);
+
+                    form.submit();
                 });
 
                 // Render initial skeletons for both products and cart to show the beautiful "nodir dhew" wave on page load

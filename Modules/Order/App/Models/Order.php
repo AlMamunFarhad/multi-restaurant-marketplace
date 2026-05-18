@@ -60,4 +60,9 @@ class Order extends Model
     public function deliveryman(){
         return $this->belongsTo(DeliveryMan::class, 'delivery_man_id', 'id');
     }
+
+    public function posShift(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\POS\App\Models\PosShift::class, 'pos_shift_id', 'id');
+    }
 }

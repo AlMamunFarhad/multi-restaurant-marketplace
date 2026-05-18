@@ -4,196 +4,147 @@
 @section('pos_header_title', 'Reports Dashboard')
 @section('pos_header_subtitle', 'POS >> Analytics')
 
-@push('style_section')
-    <style>
-        .reports-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 24px;
-            margin-top: 24px;
-        }
-
-        .report-card {
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            display: flex;
-            align-items: flex-start;
-            gap: 20px;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .report-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1), 0 10px 10px -5px rgba(99, 102, 241, 0.04);
-            border-color: #cbd5e1;
-            text-decoration: none;
-            color: inherit;
-        }
-
-        /* Decorative hover background */
-        .report-card::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            width: 150px;
-            height: 150px;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, rgba(255, 255, 255, 0) 70%);
-            border-radius: 50%;
-            transform: translate(30%, 30%);
-            transition: transform 0.3s ease;
-        }
-
-        .report-card:hover::after {
-            transform: translate(10%, 10%);
-        }
-
-        .report-icon-wrapper {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-            flex-shrink: 0;
-            position: relative;
-            z-index: 1;
-            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), 0 4px 6px rgba(0, 0, 0, 0.05);
-        }
-
-        .icon-shift {
-            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
-            color: #4f46e5;
-        }
-
-        .icon-daily {
-            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-            color: #059669;
-        }
-
-        .icon-cashier {
-            background: linear-gradient(135deg, #fee2e2, #fecaca);
-            color: #dc2626;
-        }
-
-        .icon-payment {
-            background: linear-gradient(135deg, #fef3c7, #fde68a);
-            color: #d97706;
-        }
-
-        .icon-history {
-            background: linear-gradient(135deg, #f3e8ff, #e9d5ff);
-            color: #9333ea;
-        }
-
-        .report-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .report-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: #1e293b;
-            margin-bottom: 8px;
-            transition: color 0.2s ease;
-        }
-
-        .report-desc {
-            font-size: 13px;
-            color: #64748b;
-            line-height: 1.5;
-        }
-
-        .report-card:hover .report-title {
-            color: #4f46e5;
-        }
-    </style>
-@endpush
-
 @section('pos_body')
-    <div class="crancy-table crancy-table--v3 mg-top-30">
-        <div class="crancy-customer-filter">
+    <div class="crancy-table crancy-table--v3 mg-top-30"
+        style="background:#ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 16px; padding: 24px;">
+        <div class="crancy-customer-filter" style="margin-bottom: 24px;">
             <div
-                class="crancy-customer-filter__single crancy-customer-filter__single--csearch d-flex items-center justify-between create_new_btn_box">
-                <div class="crancy-header__form crancy-header__form--customer create_new_btn_inline_box">
-                    <h4 class="crancy-product-card__title">Reports Dashboard</h4>
-                    <div class="d-flex gap-2">
-                        <a href="{{ route('pos.sale.create') }}" class="crancy-btn"
-                            style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; box-shadow: 0 4px 12px rgba(99,102,241,0.3);"><i
-                                class="fas fa-cash-register"></i> New Sale</a>
-                        <a href="{{ route('pos.dashboard') }}" class="crancy-btn bg-white border text-dark"><i
-                                class="fas fa-home text-primary"></i> Dashboard</a>
-                    </div>
+                class="crancy-customer-filter__single crancy-customer-filter__single--csearch d-flex align-items-center justify-between">
+                <h4 class="crancy-product-card__title"
+                    style="font-size: 22px; font-weight: 800; color: #1e293b; letter-spacing: -0.5px;">
+                    <i class="fas fa-chart-pie me-2" style="color: var(--pos-primary, #ea580c) !important;"></i> Reports
+                    &
+                    Analytics
+                </h4>
+                <div class="d-flex gap-2" style="margin-left: 16px;">
+                    <a href="{{ route('pos.sale.create') }}"
+                        class="crancy-btn text-white d-flex align-items-center justify-content-center gap-2"
+                        style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; border: none !important; color:#ffffff !important; font-weight: 700; border-radius: 10px; padding: 12px 20px; box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3);">
+                        <i class="fas fa-cash-register"></i> New Sale
+                    </a>
+                    <a href="{{ route('pos.dashboard') }}"
+                        class="crancy-btn text-white d-flex align-items-center justify-content-center gap-2"
+                        style="background: linear-gradient(135deg, #475569 0%, #334155 100%) !important; border: none !important; color:#ffffff !important; font-weight: 700; border-radius: 10px; padding: 12px 20px; box-shadow: 0 4px 14px rgba(71, 85, 105, 0.3);">
+                        <i class="fas fa-home"></i> POS Dashboard
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="reports-grid">
+        <div class="row g-4 mt-2">
             <!-- Shift Report -->
-            <a href="{{ route('pos.reports.shift') }}" class="report-card">
-                <div class="report-icon-wrapper icon-shift">
-                    <i class="fas fa-user-clock"></i>
-                </div>
-                <div class="report-content">
-                    <div class="report-title">Shift Report</div>
-                    <div class="report-desc">Analyze open/close times, expected cash, and variance across operator shifts.
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('pos.reports.shift') }}"
+                    class="d-flex align-items-start gap-3 p-4 rounded-4 text-decoration-none transition-all"
+                    style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-top: 4px solid #0284c7; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.25s ease; border-radius: 14px; color: inherit; height: 100%;">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                        style="width: 48px; height: 48px; background: #e0f2fe; color: #0284c7; flex-shrink: 0;">
+                        <i class="fas fa-user-clock" style="font-size: 20px;"></i>
                     </div>
-                </div>
-            </a>
+                    <div>
+                        <h5 class="fw-bold mb-2 text-slate-800" style="font-size: 16px; color: #1e293b;">Shift Report</h5>
+                        <p class="text-muted m-0" style="font-size: 13px; line-height: 1.5; color: #64748b;">Analyze
+                            open/close times, expected cash, and variance across operator shifts.</p>
+                    </div>
+                </a>
+            </div>
 
             <!-- Daily Sales -->
-            <a href="{{ route('pos.reports.daily') }}" class="report-card">
-                <div class="report-icon-wrapper icon-daily">
-                    <i class="fas fa-calendar-day"></i>
-                </div>
-                <div class="report-content">
-                    <div class="report-title">Daily Sales</div>
-                    <div class="report-desc">View gross sales, discounts, taxes, and order counts grouped by day.</div>
-                </div>
-            </a>
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('pos.reports.daily') }}"
+                    class="d-flex align-items-start gap-3 p-4 rounded-4 text-decoration-none transition-all"
+                    style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-top: 4px solid #16a34a; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.25s ease; border-radius: 14px; color: inherit; height: 100%;">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                        style="width: 48px; height: 48px; background: #dcfce7; color: #16a34a; flex-shrink: 0;">
+                        <i class="fas fa-calendar-day" style="font-size: 20px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-2 text-slate-800" style="font-size: 16px; color: #1e293b;">Daily Sales</h5>
+                        <p class="text-muted m-0" style="font-size: 13px; line-height: 1.5; color: #64748b;">View gross
+                            sales, discounts, taxes, and order counts grouped by day.</p>
+                    </div>
+                </a>
+            </div>
 
             <!-- Cashier Performance -->
-            <a href="{{ route('pos.reports.cashiers') }}" class="report-card">
-                <div class="report-icon-wrapper icon-cashier">
-                    <i class="fas fa-user-tie"></i>
-                </div>
-                <div class="report-content">
-                    <div class="report-title">Cashier Performance</div>
-                    <div class="report-desc">Track operator efficiency, processed orders, and total generated revenue.</div>
-                </div>
-            </a>
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('pos.reports.cashiers') }}"
+                    class="d-flex align-items-start gap-3 p-4 rounded-4 text-decoration-none transition-all"
+                    style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-top: 4px solid #dc2626; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.25s ease; border-radius: 14px; color: inherit; height: 100%;">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                        style="width: 48px; height: 48px; background: #fee2e2; color: #dc2626; flex-shrink: 0;">
+                        <i class="fas fa-user-tie" style="font-size: 20px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-2 text-slate-800" style="font-size: 16px; color: #1e293b;">Cashier Performance
+                        </h5>
+                        <p class="text-muted m-0" style="font-size: 13px; line-height: 1.5; color: #64748b;">Track operator
+                            efficiency, processed orders, and total generated revenue.</p>
+                    </div>
+                </a>
+            </div>
 
             <!-- Payment Breakdown -->
-            <a href="{{ route('pos.reports.payments') }}" class="report-card">
-                <div class="report-icon-wrapper icon-payment">
-                    <i class="fas fa-coins"></i>
-                </div>
-                <div class="report-content">
-                    <div class="report-title">Payment Breakdown</div>
-                    <div class="report-desc">Detailed accounting of total collected revenue by tender type (Cash, Card,
-                        etc).</div>
-                </div>
-            </a>
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('pos.reports.payments') }}"
+                    class="d-flex align-items-start gap-3 p-4 rounded-4 text-decoration-none transition-all"
+                    style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-top: 4px solid #ea580c; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.25s ease; border-radius: 14px; color: inherit; height: 100%;">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                        style="width: 48px; height: 48px; background: #fef3c7; color: #ea580c; flex-shrink: 0;">
+                        <i class="fas fa-coins" style="font-size: 20px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-2 text-slate-800" style="font-size: 16px; color: #1e293b;">Payment Breakdown
+                        </h5>
+                        <p class="text-muted m-0" style="font-size: 13px; line-height: 1.5; color: #64748b;">Detailed
+                            accounting of total collected revenue by tender type (Cash, Card, etc).</p>
+                    </div>
+                </a>
+            </div>
 
             <!-- Purchase History -->
-            <a href="{{ route('pos.reports.purchase_history') }}" class="report-card">
-                <div class="report-icon-wrapper icon-history">
-                    <i class="fas fa-receipt"></i>
-                </div>
-                <div class="report-content">
-                    <div class="report-title">My Purchase History</div>
-                    <div class="report-desc">Filterable transaction history, itemized receipts, and order statuses.</div>
-                </div>
-            </a>
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('pos.reports.purchase_history') }}"
+                    class="d-flex align-items-start gap-3 p-4 rounded-4 text-decoration-none transition-all"
+                    style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-top: 4px solid #9333ea; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.25s ease; border-radius: 14px; color: inherit; height: 100%;">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                        style="width: 48px; height: 48px; background: #f3e8ff; color: #9333ea; flex-shrink: 0;">
+                        <i class="fas fa-receipt" style="font-size: 20px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-2 text-slate-800" style="font-size: 16px; color: #1e293b;">Purchase History
+                        </h5>
+                        <p class="text-muted m-0" style="font-size: 13px; line-height: 1.5; color: #64748b;">Filterable
+                            transaction history, itemized receipts, and order statuses.</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Due Customers -->
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('pos.reports.due_customers') }}"
+                    class="d-flex align-items-start gap-3 p-4 rounded-4 text-decoration-none transition-all"
+                    style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-top: 4px solid #ea580c; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.25s ease; border-radius: 14px; color: inherit; height: 100%;">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                        style="width: 48px; height: 48px; background: #ffedd5; color: #ea580c; flex-shrink: 0;">
+                        <i class="fas fa-user-clock" style="font-size: 20px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-2 text-slate-800" style="font-size: 16px; color: #1e293b;">Due Customers</h5>
+                        <p class="text-muted m-0" style="font-size: 13px; line-height: 1.5; color: #64748b;">Track and
+                            filter customers with partial payments and remaining due balances.</p>
+                    </div>
+                </a>
+            </div>
         </div>
     </div>
+
+    <!-- Extra dynamic styles for interactive feel -->
+    <style>
+        .transition-all:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 12px 20px -8px rgba(0, 0, 0, 0.15) !important;
+            border-color: #cbd5e1 !important;
+        }
+    </style>
 @endsection

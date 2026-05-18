@@ -12,12 +12,17 @@ class PosShiftService
     {
     }
 
-    public function openShift(int $restaurantId, int $cashierId, ?int $terminalId, float $openingCash = 0): PosShift
+    public function openShift(int $restaurantId, int $cashierId, ?int $terminalId, float $openingCash = 0, ?string $cashierName = null, ?string $cashierUserId = null): PosShift
     {
-        return DB::transaction(function () use ($restaurantId, $cashierId, $terminalId, $openingCash) {
+        return DB::transaction(function () use ($restaurantId, $cashierId, $terminalId, $openingCash, $cashierName, $cashierUserId) {
             $existing = $this->shiftRepository->getOpenShiftForCashier($restaurantId, $cashierId);
             if ($existing) {
                 return $existing;
+            }
+
+            $meta = [];
+            if ($cashierUserId) {
+                $meta['cashier_user_id'] = $cashierUserId;
             }
 
             return PosShift::query()->create([
@@ -27,6 +32,8 @@ class PosShiftService
                 'opened_at' => now(),
                 'opening_cash' => $openingCash,
                 'status' => 'open',
+                'user_name' => $cashierName ?? auth('restaurant')->user()?->name ?? 'Cashier',
+                'meta' => !empty($meta) ? $meta : null,
             ]);
         });
     }

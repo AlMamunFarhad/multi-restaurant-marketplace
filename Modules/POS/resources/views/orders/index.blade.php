@@ -12,8 +12,7 @@
                 <div class="crancy-header__form crancy-header__form--customer create_new_btn_inline_box">
                     <h4 class="crancy-product-card__title">Order History</h4>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('pos.sale.create') }}" class="crancy-btn"
-                            style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; box-shadow: 0 4px 12px rgba(99,102,241,0.3);"><i
+                        <a href="{{ route('pos.sale.create') }}" class="crancy-btn bg-white"><i
                                 class="fas fa-cash-register"></i> New Sale</a>
                         <a href="{{ route('pos.dashboard') }}" class="crancy-btn bg-white border text-dark"><i
                                 class="fas fa-home text-primary"></i> Dashboard</a>

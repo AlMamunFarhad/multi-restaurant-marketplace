@@ -33,6 +33,8 @@ class POSShiftController extends POSBaseController
         $request->validate([
             'pos_terminal_id' => 'nullable|integer',
             'opening_cash' => 'nullable|numeric|min:0',
+            'cashier_name' => 'required|string|max:255',
+            'cashier_user_id' => 'nullable|string|max:100',
         ]);
 
         $restaurant = $this->restaurant();
@@ -47,8 +49,10 @@ class POSShiftController extends POSBaseController
         }
 
         $openingCash = (float) ($request->input('opening_cash') ?? 0);
+        $cashierName = $request->input('cashier_name');
+        $cashierUserId = $request->input('cashier_user_id');
 
-        $this->shiftService->openShift($restaurant->id, $cashierId, $terminalId, $openingCash);
+        $this->shiftService->openShift($restaurant->id, $cashierId, $terminalId, $openingCash, $cashierName, $cashierUserId);
 
         return redirect()->route('pos.shift.index')->with(['message' => 'Shift opened', 'alert-type' => 'success']);
     }
@@ -70,6 +74,24 @@ class POSShiftController extends POSBaseController
         $this->shiftService->closeShift($openShift, (float) $request->input('closing_cash'));
 
         return redirect()->route('pos.shift.index')->with(['message' => 'Shift closed', 'alert-type' => 'success']);
+    }
+
+    public function destroy($id): RedirectResponse
+    {
+        $restaurant = $this->restaurant();
+        $shift = \Modules\POS\App\Models\PosShift::where('restaurant_id', $restaurant->id)->findOrFail($id);
+
+        if ($shift->status === 'open') {
+            return back()->with(['message' => 'Cannot delete an active open shift', 'alert-type' => 'error']);
+        }
+
+        // Dissociate references safely
+        \Modules\Order\App\Models\Order::where('pos_shift_id', $shift->id)->update(['pos_shift_id' => null]);
+        \Modules\POS\App\Models\PosPayment::where('pos_shift_id', $shift->id)->update(['pos_shift_id' => null]);
+
+        $shift->delete();
+
+        return back()->with(['message' => 'Shift report deleted successfully', 'alert-type' => 'success']);
     }
 }
 
