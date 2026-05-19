@@ -44,7 +44,9 @@ Route::group([
     Route::get('/reports/shift', [POSReportController::class, 'shift'])->name('reports.shift');
     Route::get('/reports/daily', [POSReportController::class, 'daily'])->name('reports.daily');
     Route::get('/reports/cashiers', [POSReportController::class, 'cashiers'])->name('reports.cashiers');
+    Route::delete('/reports/cashiers/{name}', [POSReportController::class, 'destroyCashier'])->name('reports.cashiers.destroy');
     Route::get('/reports/payments', [POSReportController::class, 'payments'])->name('reports.payments');
     Route::get('/reports/purchase-history', [POSReportController::class, 'purchaseHistory'])->name('reports.purchase_history');
     Route::get('/reports/due-customers', [POSReportController::class, 'dueCustomers'])->name('reports.due_customers');
+    Route::get('/reports/refunds', [POSReportController::class, 'refunds'])->name('reports.refunds');
 });

@@ -62,14 +62,15 @@ class POSReportController extends POSBaseController
         $restaurant = $this->restaurant();
 
         $rows = Order::query()
+            ->leftJoin('pos_shifts', 'orders.pos_shift_id', '=', 'pos_shifts.id')
             ->select([
-                'cashier_id',
-                DB::raw('COUNT(*) as orders_count'),
-                DB::raw('SUM(grand_total) as gross_sales'),
+                DB::raw("COALESCE(pos_shifts.user_name, 'Restaurant Admin') as cashier_name"),
+                DB::raw('COUNT(orders.id) as orders_count'),
+                DB::raw('SUM(orders.grand_total) as gross_sales'),
             ])
-            ->where('restaurant_id', $restaurant->id)
-            ->where('sales_channel', 'pos')
-            ->groupBy('cashier_id')
+            ->where('orders.restaurant_id', $restaurant->id)
+            ->where('orders.sales_channel', 'pos')
+            ->groupBy('pos_shifts.user_name')
             ->orderByDesc('gross_sales')
             ->limit(50)
             ->get();
@@ -203,5 +204,45 @@ class POSReportController extends POSBaseController
         $dueOrders = $query->latest('id')->paginate(20)->withQueryString();
 
         return view('pos::reports.due_customers', compact('dueOrders', 'from', 'to', 'q'));
+    }
+
+    public function refunds(Request $request)
+    {
+        $restaurant = $this->restaurant();
+        $from = $request->query('from', now()->subDays(30)->toDateString());
+        $to = $request->query('to', now()->toDateString());
+
+        $refunds = \Modules\POS\App\Models\PosRefund::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->whereBetween(DB::raw('DATE(processed_at)'), [$from, $to])
+            ->with(['order', 'cashier', 'posShift'])
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('pos::reports.refunds', compact('refunds', 'from', 'to'));
+    }
+
+    public function destroyCashier($name): \Illuminate\Http\RedirectResponse
+    {
+        $restaurant = $this->restaurant();
+
+        // 1. Get all shifts belonging to this restaurant and cashier name
+        $shifts = \Modules\POS\App\Models\PosShift::where('restaurant_id', $restaurant->id)
+            ->where('user_name', $name)
+            ->get();
+
+        foreach ($shifts as $shift) {
+            if ($shift->status === 'open') {
+                return back()->with(['message' => 'Cannot delete an active open shift for ' . $name, 'alert-type' => 'error']);
+            }
+            // Dissociate references safely
+            \Modules\Order\App\Models\Order::where('pos_shift_id', $shift->id)->update(['pos_shift_id' => null]);
+            \Modules\POS\App\Models\PosPayment::where('pos_shift_id', $shift->id)->update(['pos_shift_id' => null]);
+            \Modules\POS\App\Models\PosRefund::where('pos_shift_id', $shift->id)->update(['pos_shift_id' => null]);
+            $shift->delete();
+        }
+
+        return back()->with(['message' => 'Cashier performance records cleared successfully', 'alert-type' => 'success']);
     }
 }

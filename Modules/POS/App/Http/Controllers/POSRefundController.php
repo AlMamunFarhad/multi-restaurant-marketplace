@@ -62,6 +62,23 @@ class POSRefundController extends POSBaseController
             $order->payment_status = 'refunded';
             $order->order_status = 6; // align with existing "cancel" style status in dashboards
             $order->save();
+
+            if ($openShift) {
+                $expectedCash = (float) \Modules\POS\App\Models\PosPayment::query()
+                    ->where('pos_shift_id', $openShift->id)
+                    ->where('status', 'captured')
+                    ->where('tender_type', 'cash')
+                    ->sum('amount');
+
+                $refundedCash = (float) PosRefund::query()
+                    ->where('pos_shift_id', $openShift->id)
+                    ->where('status', 'processed')
+                    ->where('refund_method', 'cash')
+                    ->sum('refund_amount');
+
+                $openShift->expected_cash = $expectedCash - $refundedCash + (float) $openShift->opening_cash;
+                $openShift->save();
+            }
         });
 
         return redirect()->route('pos.orders.show', $order->id)->with(['message' => 'Refund processed', 'alert-type' => 'success']);

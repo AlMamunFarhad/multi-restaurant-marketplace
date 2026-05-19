@@ -30,5 +30,19 @@ class PosRefund extends Model
         'processed_at' => 'datetime',
         'meta' => 'array',
     ];
+    public function order()
+    {
+        return $this->belongsTo(\Modules\Order\App\Models\Order::class, 'order_id');
+    }
+
+    public function cashier()
+    {
+        return $this->belongsTo(\Modules\Restaurant\Entities\Restaurant::class, 'processed_by');
+    }
+
+    public function posShift()
+    {
+        return $this->belongsTo(\Modules\POS\App\Models\PosShift::class, 'pos_shift_id');
+    }
 }
 

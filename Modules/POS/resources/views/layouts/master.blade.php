@@ -261,4 +261,18 @@
             </div>
         </div>
     </section>
+
+    <script>
+        // Global POS Invalidation backup
+        (function() {
+            try {
+                if (!window.location.pathname.includes('/pos/sale')) {
+                    localStorage.removeItem('pos_cart_cache');
+                    localStorage.removeItem('pos_payments_cache');
+                    localStorage.removeItem('pos_vat_cache');
+                    localStorage.removeItem('pos_discount_cache');
+                }
+            } catch (e) {}
+        })();
+    </script>
 @endsection

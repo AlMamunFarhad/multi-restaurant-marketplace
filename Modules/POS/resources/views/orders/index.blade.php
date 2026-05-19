@@ -55,7 +55,7 @@
                 @include('pos::orders.partials.table', ['orders' => $orders])
             </div>
 
-            <div class="mt-4 d-flex justify-content-end" id="pos-orders-pagination">{{ $orders->links() }}</div>
+            <div class="mt-4 d-flex justify-content-end" id="pos-orders-pagination">{{ $orders->links('pagination::bootstrap-5') }}</div>
         </div>
     </div>
 

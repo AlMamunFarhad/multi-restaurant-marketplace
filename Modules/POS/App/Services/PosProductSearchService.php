@@ -7,7 +7,7 @@ use Modules\Product\App\Models\Product;
 
 class PosProductSearchService
 {
-    public function search(int $restaurantId, ?string $query = null, int $limit = 20)
+    public function search(int $restaurantId, ?string $query = null, int $limit = 20, int $page = 1)
     {
         $queryBuilder = Product::query()
             ->select(['id', 'slug', 'image', 'restaurant_id', 'price', 'status'])
@@ -28,8 +28,11 @@ class PosProductSearchService
             });
         }
 
+        $offset = max(0, ($page - 1) * $limit);
+
         return $queryBuilder
             ->latest('id')
+            ->offset($offset)
             ->limit(max(1, min(100, $limit)))
             ->get();
     }

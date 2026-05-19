@@ -136,6 +136,22 @@
                     </div>
                 </a>
             </div>
+
+            <!-- Refunded Orders -->
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('pos.reports.refunds') }}"
+                    class="d-flex align-items-start gap-3 p-4 rounded-4 text-decoration-none transition-all"
+                    style="background: #ffffff; border: 1px solid rgba(226, 232, 240, 0.8); border-top: 4px solid #db2777; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.25s ease; border-radius: 14px; color: inherit; height: 100%;">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                        style="width: 48px; height: 48px; background: #fce7f3; color: #db2777; flex-shrink: 0;">
+                        <i class="fas fa-undo-alt" style="font-size: 20px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-2 text-slate-800" style="font-size: 16px; color: #1e293b;">Refunded Orders</h5>
+                        <p class="text-muted m-0" style="font-size: 13px; line-height: 1.5; color: #64748b;">View list of processed refunds, payment channels, reasons, and return values.</p>
+                    </div>
+                </a>
+            </div>
         </div>
     </div>
 

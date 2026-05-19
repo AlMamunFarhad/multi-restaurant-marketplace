@@ -32,7 +32,13 @@ class RecalculateShiftExpectedCash
                 ->where('tender_type', 'cash')
                 ->sum('amount');
 
-            $shift->expected_cash = $expectedCash + (float) $shift->opening_cash;
+            $refundedCash = (float) \Modules\POS\App\Models\PosRefund::query()
+                ->where('pos_shift_id', $shift->id)
+                ->where('status', 'processed')
+                ->where('refund_method', 'cash')
+                ->sum('refund_amount');
+
+            $shift->expected_cash = $expectedCash - $refundedCash + (float) $shift->opening_cash;
             $shift->save();
         });
     }

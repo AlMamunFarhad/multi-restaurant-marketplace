@@ -31,7 +31,7 @@ class POSOrderController extends POSBaseController
         $terminals = $this->terminalRepository->activeForRestaurant($restaurant->id);
 
         $q = $request->query('q');
-        $products = $this->productSearch->search($restaurant->id, $q, 25);
+        $products = $this->productSearch->search($restaurant->id, $q, 15);
 
         return view('pos::sale.create', compact('openShift', 'terminals', 'products', 'q'));
     }
@@ -62,7 +62,7 @@ class POSOrderController extends POSBaseController
         if ($request->ajax()) {
             return response()->json([
                 'table' => view('pos::orders.partials.table', compact('orders'))->render(),
-                'pagination' => $orders->links()->render(),
+                'pagination' => $orders->links('pagination::bootstrap-5')->render(),
             ]);
         }
 
@@ -74,9 +74,10 @@ class POSOrderController extends POSBaseController
         $restaurant = $this->restaurant();
 
         $q = $request->query('q');
-        $limit = (int) ($request->query('limit') ?? 25);
+        $limit = (int) ($request->query('limit') ?? 15);
+        $page = (int) ($request->query('page') ?? 1);
 
-        $products = $this->productSearch->search($restaurant->id, $q, $limit);
+        $products = $this->productSearch->search($restaurant->id, $q, $limit, $page);
         $generalSetting = Cache::get('setting');
         $placeholder = $generalSetting?->placeholder_image ?: null;
 

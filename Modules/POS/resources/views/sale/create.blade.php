@@ -11,11 +11,13 @@
             display: grid;
             grid-template-columns: 1.25fr 0.75fr;
             gap: 20px;
+            align-items: start;
         }
 
         /* Product List Card styling */
         .pos-product-list {
-            max-height: 60vh;
+            height: 70vh;
+            min-height: 400px;
             overflow-y: auto;
             padding: 10px;
             background: #f8fafc;
@@ -114,6 +116,8 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
+
+
         /* Beautiful Form Inputs */
         .form-control,
         .pos-input {
@@ -122,6 +126,16 @@
             padding: 10px 14px !important;
             transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out !important;
             font-size: 13px !important;
+        }
+
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield; /* Firefox */
         }
 
         .form-control:focus,
@@ -187,6 +201,22 @@
         }
 
         /* Cart table styling */
+        .pos-cart-table-wrapper {
+            max-height: 35vh;
+            min-height: 80px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        
+        .pos-cart-table-wrapper::-webkit-scrollbar {
+            width: 6px;
+        }
+        .pos-cart-table-wrapper::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
         .pos-cart-table th {
             font-size: 11px;
             text-transform: uppercase;
@@ -362,11 +392,11 @@
                         @endif
                     </div>
 
-                    <form method="post" action="{{ route('pos.orders.store') }}" id="pos-checkout-form">
+                    <form method="post" action="{{ route('pos.orders.store') }}" id="pos-checkout-form" onkeypress="return event.keyCode != 13;">
                         @csrf
                         <input type="hidden" name="pos_terminal_id" value="{{ $openShift?->pos_terminal_id }}">
 
-                        <div class="table-responsive">
+                        <div class="table-responsive pos-cart-table-wrapper">
                             <table class="table table-sm pos-cart-table">
                                 <thead>
                                     <tr>
@@ -450,16 +480,24 @@
                             </div>
                             <div class="pos-total-line">
                                 <span>VAT (%) <small class="text-muted" id="pos-vat-amount-display">($0.00)</small></span>
-                                <span><input class="form-control form-control-sm" type="number" step="0.1"
-                                        min="0" max="100" style="max-width:120px; display:inline-block;"
-                                        id="pos-vat-percentage" value="0"></span>
+                                <span class="d-flex align-items-center gap-1">
+                                    <button type="button" class="d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; padding: 0; font-size: 16px; border-radius: 4px; border: none; background: #f1f5f9; color: #64748b; font-weight: bold; cursor: pointer;" onclick="const el=document.getElementById('pos-vat-percentage'); el.value=Math.max(0, (Number(el.value)-1).toFixed(1)); el.dispatchEvent(new Event('input'))">-</button>
+                                    <input class="form-control form-control-sm text-center" type="number" step="0.1"
+                                        min="0" max="100" style="width:60px; padding: 4px;"
+                                        id="pos-vat-percentage" value="0">
+                                    <button type="button" class="d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; padding: 0; font-size: 16px; border-radius: 4px; border: none; background: #f1f5f9; color: #64748b; font-weight: bold; cursor: pointer;" onclick="const el=document.getElementById('pos-vat-percentage'); el.value=Math.min(100, (Number(el.value)+1).toFixed(1)); el.dispatchEvent(new Event('input'))">+</button>
+                                </span>
                             </div>
                             <div class="pos-total-line">
                                 <span>Discount (%) <small class="text-muted"
                                         id="pos-discount-amount-display">(-$0.00)</small></span>
-                                <span><input class="form-control form-control-sm" type="number" step="0.1"
-                                        min="0" max="100" style="max-width:120px; display:inline-block;"
-                                        id="pos-discount-percentage" value="0"></span>
+                                <span class="d-flex align-items-center gap-1">
+                                    <button type="button" class="d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; padding: 0; font-size: 16px; border-radius: 4px; border: none; background: #f1f5f9; color: #64748b; font-weight: bold; cursor: pointer;" onclick="const el=document.getElementById('pos-discount-percentage'); el.value=Math.max(0, (Number(el.value)-1).toFixed(1)); el.dispatchEvent(new Event('input'))">-</button>
+                                    <input class="form-control form-control-sm text-center" type="number" step="0.1"
+                                        min="0" max="100" style="width:60px; padding: 4px;"
+                                        id="pos-discount-percentage" value="0">
+                                    <button type="button" class="d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; padding: 0; font-size: 16px; border-radius: 4px; border: none; background: #f1f5f9; color: #64748b; font-weight: bold; cursor: pointer;" onclick="const el=document.getElementById('pos-discount-percentage'); el.value=Math.min(100, (Number(el.value)+1).toFixed(1)); el.dispatchEvent(new Event('input'))">+</button>
+                                </span>
                             </div>
                             <div class="pos-total-grand"><span>Grand Total</span><span
                                     id="pos-grand-total-text">0.00</span></div>
@@ -544,15 +582,38 @@
                 const STORAGE_KEY_VAT = 'pos_vat_cache';
                 const STORAGE_KEY_DISCOUNT = 'pos_discount_cache';
 
+                // Check if coming from a different page, if so clear the POS cart cache
+                try {
+                    const currentUrl = window.location.href.split('?')[0];
+                    const referrer = document.referrer ? document.referrer.split('?')[0] : '';
+                    
+                    const navEntries = performance.getEntriesByType("navigation");
+                    const isReload = navEntries.length > 0 && navEntries[0].type === "reload";
+                    const isReloadOld = window.performance && window.performance.navigation && window.performance.navigation.type === 1;
+                    const isReloading = isReload || isReloadOld;
+                    
+                    const hasValidationErrors = @json($errors->any() || session('error') || (session('message') && session('alert-type') === 'error') ? true : false);
+                    
+                    // Clear if we came from a completely different page outside the POS module
+                    if (!isReloading && !hasValidationErrors && referrer !== '' && !referrer.includes('/pos/')) {
+                        localStorage.removeItem(STORAGE_KEY_CART);
+                        localStorage.removeItem(STORAGE_KEY_PAYMENTS);
+                        localStorage.removeItem(STORAGE_KEY_VAT);
+                        localStorage.removeItem(STORAGE_KEY_DISCOUNT);
+                    }
+                } catch (e) {}
+
                 let cart = [];
                 let payments = [];
 
-                function renderProductSkeletons(count = 4) {
+                function renderProductSkeletons(count = 4, append = false) {
                     if (!productListEl) return;
-                    productListEl.innerHTML = '';
+                    if (!append) {
+                        productListEl.innerHTML = '';
+                    }
                     for (let i = 0; i < count; i++) {
                         const card = document.createElement('div');
-                        card.className = 'shimmer-card';
+                        card.className = 'shimmer-card pos-skeleton-item';
                         card.innerHTML = `
                             <div class="pos-product-left" style="width: 80%;">
                                 <div class="shimmer-placeholder" style="width: 52px; height: 52px; border-radius: 10px; flex-shrink: 0;"></div>
@@ -696,7 +757,7 @@
 
                         // Dynamically update the input element in the DOM if rendered
                         const inputEl = paymentsBox.querySelector(`input[name="payments[${idx}][amount]"]`);
-                        if (inputEl) {
+                        if (inputEl && document.activeElement !== inputEl) {
                             inputEl.value = money(p.amount);
                         }
                     });
@@ -727,9 +788,11 @@
                                 <input type="hidden" name="items[${idx}][product_id]" value="${item.product_id}">
                             </td>
                             <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <input class="form-control form-control-sm text-center" style="width: 60px;" type="number" min="1" value="${item.qty}"
-                                           name="items[${idx}][qty]" data-idx="${idx}">
+                                <div class="d-flex align-items-center justify-content-center gap-1">
+                                    <button type="button" class="d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0; font-size: 20px; border-radius: 6px; border: none; background: transparent; color: #64748b; font-weight: bold; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#64748b'" data-qty-dec="${idx}">-</button>
+                                    <span class="fw-bold px-2" style="min-width: 28px; text-align: center; font-size: 15px;">${item.qty}</span>
+                                    <input type="hidden" name="items[${idx}][qty]" value="${item.qty}">
+                                    <button type="button" class="d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0; font-size: 20px; border-radius: 6px; border: none; background: transparent; color: #64748b; font-weight: bold; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#22c55e'" onmouseout="this.style.color='#64748b'" data-qty-inc="${idx}">+</button>
                                 </div>
                             </td>
                             <td class="text-end">
@@ -797,11 +860,14 @@
                     });
                 }
 
-                function renderProducts(products) {
+                function renderProducts(products, append = false) {
                     if (!productListEl) return;
 
-                    productListEl.innerHTML = '';
-                    if (!products || products.length < 1) {
+                    if (!append) {
+                        productListEl.innerHTML = '';
+                    }
+
+                    if (!append && (!products || products.length < 1)) {
                         productListEl.innerHTML = `
                             <div class="p-3 text-center">
                                 <div class="text-muted mb-2">No products found for your restaurant.</div>
@@ -837,7 +903,10 @@
                         productListEl.appendChild(item);
                     });
 
-                    if (productCountEl) productCountEl.textContent = `${products.length} items`;
+                    if (productCountEl) {
+                        const currentCount = productListEl.querySelectorAll('.pos-product-item').length;
+                        productCountEl.textContent = `${currentCount} items`;
+                    }
                     updateProductQtyBadges();
                 }
 
@@ -849,50 +918,108 @@
                     };
                 }
 
-                const doLiveSearch = debounce(function() {
+                let currentProductPage = 1;
+                let isFetchingProducts = false;
+                let hasMoreProducts = true;
+
+                function doLiveSearch(reset = true) {
                     if (!productSearchEl || !window.jQuery) return;
+                    
+                    if (reset) {
+                        currentProductPage = 1;
+                        hasMoreProducts = true;
+                    }
+                    
+                    if (!hasMoreProducts || isFetchingProducts) return;
+
                     const q = String(productSearchEl.value || '').trim();
-                    if (window.__posProductSearchXhr && window.__posProductSearchXhr.readyState !== 4) {
+                    if (reset && window.__posProductSearchXhr && window.__posProductSearchXhr.readyState !== 4) {
                         window.__posProductSearchXhr.abort();
                     }
 
-                    // Show modern river wave skeletons instantly when searching
-                    renderProductSkeletons(3);
+                    isFetchingProducts = true;
+                    if (reset) {
+                        renderProductSkeletons(3);
+                    } else {
+                        renderProductSkeletons(2, true);
+                        productListEl.scrollTop = productListEl.scrollHeight;
+                    }
 
-                    window.__posProductSearchXhr = window.jQuery.ajax({
-                        url: productsSearchUrl,
-                        method: 'GET',
-                        dataType: 'json',
-                        data: {
-                            q,
-                            limit: 25
-                        },
-                        success: function(res) {
-                            renderProducts(res && res.data ? res.data : []);
-                        },
-                    });
-                }, 400);
+                    setTimeout(() => {
+                        window.__posProductSearchXhr = window.jQuery.ajax({
+                            url: productsSearchUrl,
+                            method: 'GET',
+                            dataType: 'json',
+                            data: {
+                                q,
+                                limit: 15,
+                                page: currentProductPage
+                            },
+                            success: function(res) {
+                                isFetchingProducts = false;
+                                const items = res && res.data ? res.data : [];
+                                if (items.length < 15) {
+                                    hasMoreProducts = false;
+                                }
+                                
+                                if (!reset) {
+                                    productListEl.querySelectorAll('.pos-skeleton-item').forEach(e => e.remove());
+                                }
+                                
+                                renderProducts(items, !reset);
+                            },
+                            error: function() {
+                                isFetchingProducts = false;
+                                if (!reset) {
+                                    productListEl.querySelectorAll('.pos-skeleton-item').forEach(e => e.remove());
+                                }
+                            }
+                        });
+                    }, 500);
+                }
+                
+                const doLiveSearchDebounced = debounce(() => doLiveSearch(true), 400);
 
                 if (productSearchEl && window.jQuery) {
-                    window.jQuery(productSearchEl).on('input', doLiveSearch);
+                    window.jQuery(productSearchEl).on('input', doLiveSearchDebounced);
                     window.jQuery(productSearchEl).closest('form').on('submit', function(e) {
                         e.preventDefault();
-                        doLiveSearch();
+                        doLiveSearchDebounced();
                     });
                 }
 
-                cartBody.addEventListener('input', (e) => {
-                    const input = e.target;
-                    if (input && input.name && input.name.includes('[qty]')) {
-                        const idx = Number(input.dataset.idx);
-                        const qty = Math.max(1, Number(input.value || 1));
-                        cart[idx].qty = qty;
-                        cart[idx].total = qty * cart[idx].unit_price;
-                        renderCart();
-                    }
-                });
+                if (productListEl) {
+                    productListEl.addEventListener('scroll', function() {
+                        if (productListEl.scrollTop + productListEl.clientHeight >= productListEl.scrollHeight - 50) {
+                            if (!isFetchingProducts && hasMoreProducts) {
+                                currentProductPage++;
+                                doLiveSearch(false);
+                            }
+                        }
+                    });
+                }
 
                 cartBody.addEventListener('click', (e) => {
+                    const btnDec = e.target.closest('[data-qty-dec]');
+                    if (btnDec) {
+                        const idx = Number(btnDec.dataset.qtyDec);
+                        if (cart[idx].qty > 1) {
+                            cart[idx].qty -= 1;
+                            cart[idx].total = cart[idx].qty * cart[idx].unit_price;
+                            renderCart();
+                        }
+                        return;
+                    }
+
+                    const btnInc = e.target.closest('[data-qty-inc]');
+                    if (btnInc) {
+                        const idx = Number(btnInc.dataset.qtyInc);
+                        cart[idx].qty += 1;
+                        cart[idx].total = cart[idx].qty * cart[idx].unit_price;
+                        renderCart();
+                        return;
+                    }
+
                     const btn = e.target.closest('[data-remove]');
                     if (btn) {
                         const idx = Number(btn.dataset.remove);
@@ -929,19 +1056,7 @@
 
                     if (el.name.includes('[amount]')) {
                         const amt = Number(el.value || 0);
-                        const grand = Number(grandTotalEl.value || 0);
-                        const otherSum = payments.reduce((sum, p, i) => i === idx ? sum : sum + Number(p.amount ||
-                            0), 0);
-
-                        if (grand > 0 && otherSum + amt > grand) {
-                            const allowed = Math.max(0, grand - otherSum);
-                            alert("Total paid amount cannot exceed Grand Total (" + grand.toFixed(2) +
-                                "). Adjusting payment to allowed maximum (" + allowed.toFixed(2) + ").");
-                            payments[idx].amount = allowed;
-                            el.value = money(allowed);
-                        } else {
-                            payments[idx].amount = amt;
-                        }
+                        payments[idx].amount = amt;
                     }
                     savePaymentsToStorage();
                     recalc();
@@ -960,12 +1075,15 @@
                         const otherSum = payments.reduce((sum, p, i) => i === idx ? sum : sum + Number(p.amount ||
                             0), 0);
 
-                        if (grand > 0 && otherSum + amt > grand) {
+                         if (grand > 0 && otherSum + amt > grand) {
                             const allowed = Math.max(0, grand - otherSum);
+                            alert("Total paid amount cannot exceed Grand Total (" + grand.toFixed(2) +
+                                "). Adjusting payment to allowed maximum (" + allowed.toFixed(2) + ").");
                             payments[idx].amount = allowed;
                             el.value = money(allowed);
                         } else {
                             payments[idx].amount = amt;
+                            el.value = money(amt);
                         }
                     }
                     savePaymentsToStorage();
@@ -1034,12 +1152,6 @@
                             return;
                         }
                     }
-
-                    // Clear storage on successful submit
-                    localStorage.removeItem(STORAGE_KEY_CART);
-                    localStorage.removeItem(STORAGE_KEY_PAYMENTS);
-                    localStorage.removeItem(STORAGE_KEY_VAT);
-                    localStorage.removeItem(STORAGE_KEY_DISCOUNT);
 
                     form.submit();
                 });
